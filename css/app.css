@@ -59,13 +59,13 @@ body {
   line-height: 1.55;
   color: var(--text);
   overflow: hidden;
-  /* Eigener Hintergrund (img/wallpaper.svg): Lichtschweife und ein Pinguin */
-  background: #2a7fdc url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed;
+  /* Eigener Hintergrund (img/wallpaper.svg): Neonbänder, Glasflächen, Pinguin, KI-Werkstatt */
+  background: #0c0a1c url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) body { background:
-      linear-gradient(rgba(3, 8, 24, .5), rgba(3, 8, 24, .5)),
-      #0a2a66 url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed; }
+      linear-gradient(rgba(0, 0, 0, .18), rgba(0, 0, 0, .18)),
+      #0c0a1c url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed; }
 }
 
 button { font: inherit; color: inherit; }
@@ -142,9 +142,9 @@ a { color: var(--accent); }
 /* Startknopf unten links (runde Kugel wie früher) */
 .tb-left { position: absolute; left: 6px; display: flex; align-items: center; }
 .tb-orb { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.tb-orb svg { display: block; transition: filter .15s, transform .15s; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
-.tb-orb:hover svg { filter: brightness(1.12) drop-shadow(0 0 7px rgba(120, 200, 255, .95)); }
-.tb-orb:active svg, .tb-orb[aria-expanded=true] svg { transform: scale(.95); filter: brightness(.95) drop-shadow(0 0 5px rgba(120, 200, 255, .8)); }
+.tb-orb svg { display: block; transition: filter .15s, transform .15s; filter: drop-shadow(0 0 3px rgba(255, 79, 163, .55)) drop-shadow(0 0 3px rgba(77, 232, 255, .35)); }
+.tb-orb:hover svg { filter: brightness(1.15) drop-shadow(0 0 6px rgba(255, 79, 163, .9)) drop-shadow(0 0 8px rgba(77, 232, 255, .7)); }
+.tb-orb:active svg, .tb-orb[aria-expanded=true] svg { transform: scale(.95); filter: drop-shadow(0 0 5px rgba(77, 232, 255, .9)) drop-shadow(0 0 7px rgba(255, 79, 163, .6)); }
 @media (max-width: 760px) {
   .taskbar { justify-content: flex-start; padding-left: 4px; }
   .tb-left { position: static; }
@@ -473,8 +473,8 @@ th { font-weight: 600; background: rgba(127, 127, 127, .08); }
     --check: #2d2445;    --check-b: #a78bfa;
     --more: #2a2d34;     --more-b: #94a3b8; }
 :root[data-theme=dark] body { background:
-      linear-gradient(rgba(3, 8, 24, .5), rgba(3, 8, 24, .5)),
-      #0a2a66 url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed; }
+      linear-gradient(rgba(0, 0, 0, .18), rgba(0, 0, 0, .18)),
+      #0c0a1c url(../img/wallpaper.svg) 50% 45% / cover no-repeat fixed; }
 :root[data-theme=dark] .desk-icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
 :root[data-theme=dark] .desk-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
 :root[data-theme=dark] .image .blk-label, :root[data-theme=dark] .image .limp strong { color: #fbbf24; }

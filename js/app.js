@@ -66,16 +66,19 @@
       html: `<svg viewBox="0 0 24 24" width="${Math.round(s * 0.62)}" height="${Math.round(s * 0.62)}">${GLYPH[app.icon]}</svg>` });
   };
   /* Startknopf unten links: runde Kugel mit dem Pinguin aus dem Hintergrund */
-  const PENGUIN = '<path d="M158 50 C 145 45 128 40 118 36 C 100 26 80 30 72 48 C 66 62 68 80 66 96 C 56 130 46 170 46 210 C 46 245 54 272 66 288 L 58 300 L 82 296 C 96 300 112 300 124 294 C 140 270 146 230 144 190 C 142 150 132 112 118 86 C 116 76 120 66 128 60 C 138 56 150 54 158 50 Z" fill="#0b1a33"/>' +
+  const PENGUIN = '<path d="M158 50 C 145 45 128 40 118 36 C 100 26 80 30 72 48 C 66 62 68 80 66 96 C 56 130 46 170 46 210 C 46 245 54 272 66 288 L 58 300 L 82 296 C 96 300 112 300 124 294 C 140 270 146 230 144 190 C 142 150 132 112 118 86 C 116 76 120 66 128 60 C 138 56 150 54 158 50 Z" fill="#0b1a33" stroke="#9ff3ff" stroke-width="9"/>' +
     '<path d="M118 88 C 132 115 140 150 141 190 C 142 228 136 262 122 288 C 112 292 100 292 92 288 C 98 250 100 215 100 180 C 100 140 104 110 118 88 Z" fill="#fff"/>' +
     '<path d="M110 68 C 120 72 126 86 121 102 C 113 96 106 84 110 68 Z" fill="#ffc94d"/>' +
     '<path d="M127 60 C 137 57 147 55 157 50.5 C 148 57 138 61.5 127 62.5 Z" fill="#f29a1f"/>';
   const ORB = '<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs>' +
-    '<radialGradient id="orb-g" cx="50%" cy="30%" r="78%"><stop offset="0" stop-color="#e9f5ff"/><stop offset=".55" stop-color="#8cc3f2"/><stop offset="1" stop-color="#2a6fc4"/></radialGradient>' +
-    '<linearGradient id="orb-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-    '<circle cx="20" cy="20" r="18.5" fill="url(#orb-g)" stroke="#06214f" stroke-opacity=".55"/>' +
-    '<g transform="translate(19.5 21.5) skewY(-6) scale(.112) translate(-102 -165)">' + PENGUIN + '</g>' +
-    '<ellipse cx="20" cy="11.5" rx="13" ry="7.5" fill="url(#orb-s)"/></svg>';
+    '<radialGradient id="orb-g" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#33255e"/><stop offset=".6" stop-color="#160f30"/><stop offset="1" stop-color="#07060f"/></radialGradient>' +
+    '<linearGradient id="orb-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".5" stop-color="#b98cff"/><stop offset="1" stop-color="#4de8ff"/></linearGradient>' +
+    '<linearGradient id="orb-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+    '<circle cx="20" cy="20" r="18.6" fill="url(#orb-g)"/>' +
+    '<circle cx="20" cy="20" r="17.6" fill="none" stroke="url(#orb-r)" stroke-width="2.2"/>' +
+    '<ellipse cx="20" cy="28.5" rx="9" ry="2.4" fill="none" stroke="#ff4fa3" stroke-opacity=".8" stroke-width="1"/>' +
+    '<g transform="translate(19.5 20.5) skewY(-6) scale(.105) translate(-102 -165)">' + PENGUIN + '</g>' +
+    '<ellipse cx="20" cy="11" rx="12" ry="6.5" fill="url(#orb-s)"/></svg>';
 
   /* ---------- Inline-Markup ---------- */
   function inline(text) {
