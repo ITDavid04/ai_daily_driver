@@ -86,6 +86,9 @@ window.CONTENT.de = {
     noteDelete: 'Löschen',
     noteDeleteConfirm: 'Notiz wirklich löschen?',
     noteDeleteYes: 'Ja, löschen',
+    clockOpen: 'Uhr und Kalender',
+    prevMonth: 'Vorheriger Monat',
+    nextMonth: 'Nächster Monat',
     clock: 'de-DE'
   },
 

@@ -282,7 +282,91 @@
   }
   function tickClock() {
     const d = new Date();
-    $('#clock').innerHTML = `<span>${d.toLocaleTimeString(T('clock'), { hour: '2-digit', minute: '2-digit' })}</span><span>${d.toLocaleDateString(T('clock'), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>`;
+    const c = $('#clock');
+    c.setAttribute('aria-label', T('clockOpen') + ': ' + d.toLocaleString(T('clock')));
+    c.title = T('clockOpen');
+    c.innerHTML = `<span>${d.toLocaleTimeString(T('clock'), { hour: '2-digit', minute: '2-digit' })}</span><span>${d.toLocaleDateString(T('clock'), { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>`;
+  }
+
+  /* ---------- Uhr mit Zeigern und Kalender, wie früher beim Klick auf die Uhrzeit ---------- */
+  const clockPop = { month: null, timer: null };
+  const FACE = (() => {
+    let ticks = '';
+    for (let i = 0; i < 60; i++) {
+      const big = i % 5 === 0;
+      ticks += `<line x1="100" y1="${big ? 16 : 18}" x2="100" y2="${big ? 30 : 24}" stroke="#334155" stroke-width="${big ? 4 : 1.6}" stroke-linecap="round" transform="rotate(${i * 6} 100 100)"/>`;
+    }
+    return '<svg viewBox="0 0 200 200" aria-hidden="true"><defs>' +
+      '<linearGradient id="cp-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#94a3b8"/></linearGradient>' +
+      '<radialGradient id="cp-face" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe5f1"/></radialGradient>' +
+      '<linearGradient id="cp-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+      '<circle cx="100" cy="100" r="97" fill="url(#cp-rim)"/><circle cx="100" cy="100" r="89" fill="url(#cp-face)" stroke="#64748b" stroke-opacity=".35"/>' +
+      ticks +
+      '<line class="hand-h" x1="100" y1="112" x2="100" y2="56" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>' +
+      '<line class="hand-m" x1="100" y1="114" x2="100" y2="32" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<line class="hand-s" x1="100" y1="122" x2="100" y2="24" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="100" cy="100" r="6" fill="#e11d48"/><circle cx="100" cy="100" r="2.4" fill="#fff"/>' +
+      '<path d="M30 78 C 48 36 152 36 170 78 C 140 62 60 62 30 78 Z" fill="url(#cp-gloss)"/></svg>';
+  })();
+  function updateClockPop() {
+    const pop = $('#clock-pop');
+    if (pop.hidden) return;
+    const d = new Date();
+    const s = d.getSeconds(), m = d.getMinutes() + s / 60, hr = (d.getHours() % 12) + m / 60;
+    const turn = (cls, deg) => { const el = $('.' + cls, pop); if (el) el.setAttribute('transform', `rotate(${deg} 100 100)`); };
+    turn('hand-h', hr * 30); turn('hand-m', m * 6); turn('hand-s', s * 6);
+    const t = $('.cp-time', pop);
+    if (t) t.textContent = d.toLocaleTimeString(T('clock'), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function renderClockPop() {
+    const pop = $('#clock-pop');
+    const loc = T('clock');
+    const now = new Date();
+    const first = clockPop.month;
+    const offset = (first.getDay() + 6) % 7;                       // Woche beginnt am Montag
+    const start = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
+    const days = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const today = d.toDateString() === now.toDateString();
+      days.push(h('span', { class: 'cp-day' + (d.getMonth() !== first.getMonth() ? ' out' : '') + (today ? ' today' : ''),
+        'aria-current': today ? 'date' : null }, String(d.getDate())));
+    }
+    const monday = new Date(2024, 0, 1);
+    const wd = Array.from({ length: 7 }, (_, i) => h('span', { class: 'cp-wd' },
+      new Date(2024, 0, monday.getDate() + i).toLocaleDateString(loc, { weekday: 'short' }).replace('.', '')));
+    const shift = (n) => (e) => { e.stopPropagation(); clockPop.month = new Date(first.getFullYear(), first.getMonth() + n, 1); renderClockPop(); };
+    pop.setAttribute('aria-label', T('clockOpen'));
+    pop.replaceChildren(
+      h('div', { class: 'cp-top' },
+        h('div', { class: 'cp-face', html: FACE }),
+        h('div', null,
+          h('div', { class: 'cp-time' }),
+          h('div', { class: 'cp-date' }, now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))),
+      h('div', { class: 'cp-cal' },
+        h('div', { class: 'cp-head' },
+          h('button', { type: 'button', class: 'cp-nav', 'aria-label': T('prevMonth'), title: T('prevMonth'), onclick: shift(-1) }, '‹'),
+          h('strong', { 'aria-live': 'polite' }, first.toLocaleDateString(loc, { month: 'long', year: 'numeric' })),
+          h('button', { type: 'button', class: 'cp-nav', 'aria-label': T('nextMonth'), title: T('nextMonth'), onclick: shift(1) }, '›')),
+        h('div', { class: 'cp-grid' }, wd, days)));
+    updateClockPop();
+  }
+  function openClockPop() {
+    const d = new Date();
+    clockPop.month = new Date(d.getFullYear(), d.getMonth(), 1);
+    $('#clock-pop').hidden = false;
+    $('#clock').setAttribute('aria-expanded', 'true');
+    renderClockPop();
+    clearInterval(clockPop.timer);
+    clockPop.timer = setInterval(updateClockPop, 1000);
+  }
+  function closeClockPop() {
+    const pop = $('#clock-pop');
+    if (pop.hidden) return false;
+    pop.hidden = true;
+    $('#clock').setAttribute('aria-expanded', 'false');
+    clearInterval(clockPop.timer);
+    return true;
   }
 
   /* ---------- Startmenü ---------- */
@@ -320,6 +404,7 @@
   }
   function toggleStart(e) {
     if (e) e.stopPropagation();
+    closeClockPop();
     const m = $('#start-menu');
     if (m.hidden) { renderStart(); m.hidden = false; $('#start-btn').setAttribute('aria-expanded', 'true'); const f = $('.sm-app', m); if (f) f.focus(); }
     else closeStart();
@@ -842,6 +927,7 @@
     hideTerm();
     renderDesktop(); renderTaskbar(); tickClock();
     if (!$('#start-menu').hidden) renderStart();
+    if (!$('#clock-pop').hidden) renderClockPop();
     for (const [id, w] of state.windows) {
       const art = $('.lesson, .page', w.el); const st = art ? art.scrollTop : 0;
       renderWindowChrome(appById(id), w); renderWindowBody(appById(id), w);
@@ -872,17 +958,20 @@
     renderDesktop(); renderTaskbar(); tickClock();
     setInterval(tickClock, 30000);
     $('#lang-btn').addEventListener('click', () => setLang(state.lang === 'de' ? 'uk' : 'de'));
+    $('#clock').addEventListener('click', (e) => { e.stopPropagation(); if (!closeClockPop()) { closeStart(); openClockPop(); } });
 
     document.addEventListener('click', (e) => {
       const t = e.target.closest('.term');
       if (t) { e.preventDefault(); if (pop().dataset.for === t.dataset.term && !pop().hidden) hideTerm(); else showTerm(t); return; }
       if (!e.target.closest('#term-pop')) hideTerm();
       if (!e.target.closest('#start-menu') && !e.target.closest('#start-btn')) closeStart();
+      if (!e.target.closest('#clock-pop') && !e.target.closest('#clock')) closeClockPop();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!pop().hidden) { const from = state.popFrom; hideTerm(); if (from) from.focus(); }
         else if (!$('#start-menu').hidden) { closeStart(); $('#start-btn').focus(); }
+        else if (closeClockPop()) $('#clock').focus();
       }
     });
     window.addEventListener('resize', () => {
