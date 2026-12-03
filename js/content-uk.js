@@ -63,6 +63,27 @@ window.CONTENT.uk = {
     promptCheckScore: 'Є {n} з {total} частин',
     promptCheckGood: 'Усі частини є. Тепер давай його ШІ, а результат перевір сам.',
     promptCheckExample: 'Показати приклад',
+    notesNav: 'Твої нотатки',
+    notesSearch: 'Шукати в нотатках …',
+    notesNoHit: 'Нотаток не знайдено.',
+    notesEmpty: 'Тут поки порожньо. Створи нотатку, наприклад для запитань до ШІ, вдалих промптів або того, що хочеш спробувати.',
+    notesPrivacy: 'Нотатки зберігаються лише в цьому браузері на цьому пристрої. Їх нікуди не завантажують. Якщо очистиш дані браузера, вони зникнуть, тож важливе зберігай у файл.',
+    notesCount_one: '{n} нотатка',
+    notesCount_few: '{n} нотатки',
+    notesCount_many: '{n} нотаток',
+    notesCount_other: '{n} нотатки',
+    noteNew: 'Нова нотатка',
+    noteUntitled: 'Нова нотатка',
+    noteText: 'Текст нотатки',
+    notePlaceholder: 'Перший рядок стане заголовком …',
+    noteSaved: 'Збережено {t}',
+    noteSaveFailed: 'Не збережено: браузер не дозволяє зберігати дані (пам’ять заповнена або приватний режим).',
+    noteCount: 'Слів: {w} · символів: {c}',
+    noteDownload: 'Зберегти як .txt',
+    noteDownloadHint: 'Завантажує нотатку як текстовий файл',
+    noteDelete: 'Видалити',
+    noteDeleteConfirm: 'Справді видалити нотатку?',
+    noteDeleteYes: 'Так, видалити',
     clock: 'uk-UA'
   },
 
@@ -75,7 +96,8 @@ window.CONTENT.uk = {
     links:      { title: 'Корисні адреси', desc: 'П’ять посилань, які варто знати' },
     glossar:    { title: 'Глосарій', desc: 'Усі терміни' },
     bibliothek: { title: 'Бібліотека', desc: 'Бонус: дев’ять докладних статей, щоб заглибитися' },
-    papierkorb: { title: 'Кошик', desc: '' }
+    papierkorb: { title: 'Кошик', desc: '' },
+    notizen:    { title: 'Нотатки', desc: 'Твої власні нотатки, лише в цьому браузері' }
   },
 
   articleGroups: {

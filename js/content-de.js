@@ -65,6 +65,27 @@ window.CONTENT.de = {
     promptCheckScore: '{n} von {total} Teilen drin',
     promptCheckGood: 'Alle Teile sind drin. Jetzt ab damit zur KI, und das Ergebnis prüfst du.',
     promptCheckExample: 'Beispiel zeigen',
+    notesNav: 'Deine Notizen',
+    notesSearch: 'Notizen durchsuchen …',
+    notesNoHit: 'Keine Notiz gefunden.',
+    notesEmpty: 'Hier ist noch nichts. Leg eine Notiz an, zum Beispiel für Fragen an die KI, gute Prompts oder was du ausprobieren willst.',
+    notesPrivacy: 'Notizen bleiben nur in diesem Browser auf diesem Gerät. Sie werden nirgends hochgeladen. Wenn du die Browserdaten löschst, sind sie weg, sichere Wichtiges als Datei.',
+    notesCount_one: '{n} Notiz',
+    notesCount_few: '{n} Notizen',
+    notesCount_many: '{n} Notizen',
+    notesCount_other: '{n} Notizen',
+    noteNew: 'Neue Notiz',
+    noteUntitled: 'Neue Notiz',
+    noteText: 'Notiztext',
+    notePlaceholder: 'Die erste Zeile wird zum Titel …',
+    noteSaved: 'Gespeichert {t}',
+    noteSaveFailed: 'Nicht gespeichert: Der Browser lässt keinen Speicher zu (voll oder privater Modus).',
+    noteCount: '{w} Wörter · {c} Zeichen',
+    noteDownload: 'Als .txt sichern',
+    noteDownloadHint: 'Lädt die Notiz als Textdatei herunter',
+    noteDelete: 'Löschen',
+    noteDeleteConfirm: 'Notiz wirklich löschen?',
+    noteDeleteYes: 'Ja, löschen',
     clock: 'de-DE'
   },
 
@@ -77,7 +98,8 @@ window.CONTENT.de = {
     links:      { title: 'Gute Adressen', desc: 'Fünf Links, die sich lohnen' },
     glossar:    { title: 'Glossar', desc: 'Alle Fachbegriffe' },
     bibliothek: { title: 'Bibliothek', desc: 'Bonus: neun ausführliche Artikel zum Vertiefen' },
-    papierkorb: { title: 'Papierkorb', desc: '' }
+    papierkorb: { title: 'Papierkorb', desc: '' },
+    notizen:    { title: 'Notizen', desc: 'Deine eigenen Notizen, nur in diesem Browser' }
   },
 
   articleGroups: {

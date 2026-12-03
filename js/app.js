@@ -1,4 +1,4 @@
-/* KI-Werkstatt: Desktop, Fenster, Lektionen, Bibliothek, Glossar, Sprachumschaltung.
+/* KI-Werkstatt: Desktop, Fenster, Lektionen, Bibliothek, Glossar, Notizen, Sprachumschaltung.
    Ohne Abhängigkeiten, läuft direkt auf GitHub Pages. */
 (function () {
   'use strict';
@@ -55,7 +55,8 @@
     links: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/>',
     glossary: '<text x="12" y="16.5" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" fill="currentColor">Aa</text><path d="M5 19.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     library: '<path d="M5 4h3v16H5zM9.5 4h3v16h-3z" fill="currentColor"/><path d="M14.2 5.2l2.9-.8 3.6 14.9-2.9.8z" fill="currentColor" opacity=".8"/>',
-    trash: '<path d="M6 8h12l-1 12H7zM9 8V5.5h6V8M4.5 8h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+    trash: '<path d="M6 8h12l-1 12H7zM9 8V5.5h6V8M4.5 8h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    notes: '<path d="M6 3.5h8.5L18.5 7.5v13H6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 11h6.5M9 14h6.5M9 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
   };
   const icon = (app, size) => {
     const s = size || 40;
@@ -215,7 +216,7 @@
   /* ---------- Desktop ---------- */
   function renderDesktop() {
     const grid = $('#desktop-icons');
-    grid.replaceChildren(...S.apps.map((app) => {
+    grid.replaceChildren(...S.apps.filter((app) => app.desk !== false).map((app) => {
       const a = C().apps[app.id];
       if (app.type === 'external') return h('a', { class: 'desk-icon', 'data-app': app.id, href: app.url, target: '_blank', rel: 'noopener', title: a.desc || a.title },
         icon(app, 48), h('span', { class: 'desk-label' }, a.title));
@@ -237,7 +238,7 @@
   const PINNED = ['start', 'grundlagen', 'ziel', 'uebungen', 'bonus', 'glossar'];
   function renderTaskbar() {
     const center = $('#taskbar-apps');
-    const ids = [...PINNED, ...[...state.windows.keys()].filter((id) => !PINNED.includes(id))];
+    const ids = [...PINNED, ...[...state.windows.keys()].filter((id) => !PINNED.includes(id) && appById(id).type !== 'notes')];
     center.replaceChildren(
       h('button', { type: 'button', class: 'tb-btn tb-start', id: 'start-btn', 'aria-label': T('start'), 'aria-expanded': String(!$('#start-menu').hidden),
         'aria-controls': 'start-menu', title: T('start'), html: startGlyph, onclick: toggleStart }),
@@ -251,10 +252,25 @@
           onclick: () => taskbarClick(id) }, icon(app, 26));
       })
     );
+    renderNotesWidget();
     const lang = $('#lang-btn');
     lang.innerHTML = `<span class="${state.lang === 'de' ? 'on' : ''}">DE</span><span class="sep">|</span><span class="${state.lang === 'uk' ? 'on' : ''}">УКР</span>`;
     lang.setAttribute('aria-label', T('langButton') + ': ' + C().langName);
     lang.title = T('langButton');
+  }
+  /* Widget unten links: öffnet die Notizen und zeigt, wie viele es gibt. */
+  function renderNotesWidget() {
+    const app = S.apps.find((a) => a.type === 'notes');
+    const box = $('#tb-left');
+    if (!app || !box) return;
+    const w = state.windows.get(app.id);
+    const active = w && !w.minimized && w.el.classList.contains('active');
+    const count = notesCount(notes.list.length);
+    box.replaceChildren(h('button', { type: 'button', class: 'tb-notes' + (w ? ' open' : '') + (active ? ' active' : ''),
+      title: C().apps[app.id].desc, 'aria-label': C().apps[app.id].title + ', ' + count,
+      onclick: () => taskbarClick(app.id) },
+      icon(app, 26),
+      h('span', { class: 'tb-notes-text', 'aria-hidden': 'true' }, h('strong', null, C().apps[app.id].title), h('small', null, count))));
   }
   function taskbarClick(id) {
     const w = state.windows.get(id);
@@ -403,6 +419,7 @@
   }
   function closeWin(id) {
     const w = state.windows.get(id); if (!w) return;
+    if (appById(id).type === 'notes') dropIfEmpty(w.note);
     w.el.remove(); state.windows.delete(id);
     renderTaskbar(); updateHash();
   }
@@ -431,6 +448,7 @@
     else if (app.type === 'glossary') body.replaceChildren(glossaryView());
     else if (app.type === 'links') body.replaceChildren(linksView());
     else if (app.type === 'trash') body.replaceChildren(trashView());
+    else if (app.type === 'notes') body.replaceChildren(...notesView(app, w));
   }
 
   function lessonView(app, w) {
@@ -559,6 +577,140 @@
         .catch(() => { if (article.isConnected) article.replaceChildren(h('p', { class: 'note' }, T('articleError'))); });
     }
     return [nav, article];
+  }
+
+  /* ---------- Notizen ----------
+     Einfacher Textmanager: mehrere Notizen, die erste Zeile ist der Titel.
+     Alles bleibt im localStorage dieses Browsers, nichts wird hochgeladen. */
+  const NOTES_KEY = 'kiw.notes';
+  const loadNotes = () => {
+    try { const v = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); return Array.isArray(v) ? v.filter((n) => n && typeof n.id === 'string' && typeof n.text === 'string') : []; }
+    catch (e) { return []; }
+  };
+  const notes = {
+    list: loadNotes(),
+    save() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(this.list)); return true; } catch (e) { return false; } },
+    get(id) { return this.list.find((n) => n.id === id); },
+    add() {
+      const t = Date.now();
+      const n = { id: 'n' + t.toString(36) + Math.random().toString(36).slice(2, 6), text: '', created: t, updated: t };
+      this.list.unshift(n); this.save(); return n;
+    },
+    remove(id) { this.list = this.list.filter((n) => n.id !== id); this.save(); }
+  };
+  const notesCount = (n) => {
+    let form = 'other';
+    try { form = new Intl.PluralRules(T('clock')).select(n); } catch (e) { /* alter Browser */ }
+    return T('notesCount_' + form, { n }) || T('notesCount_other', { n });
+  };
+  const noteTitle = (n) => (n.text.split('\n').find((l) => l.trim()) || '').trim().slice(0, 80) || T('noteUntitled');
+  const noteSnippet = (n) => (n.text.split('\n').map((l) => l.trim()).filter(Boolean)[1] || '').slice(0, 90);
+  function noteTime(t) {
+    const d = new Date(t);
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString(T('clock'), { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString(T('clock'), { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  const noteMeta = (n) => noteTime(n.updated) + (noteSnippet(n) ? ' · ' + noteSnippet(n) : '');
+  function dropIfEmpty(id) {
+    const n = notes.get(id);
+    if (n && !n.text.trim()) notes.remove(id);
+  }
+  function focusEditor(w) { const ta = $('.note-text', w.el); if (ta) ta.focus(); }
+  function newNote(app, w) {
+    const cur = notes.get(w.note);
+    const n = cur && !cur.text.trim() ? cur : notes.add();
+    w.note = n.id; w.noteQuery = ''; w.confirmDelete = false; LS.set('note', n.id);
+    renderWindowBody(app, w); renderTaskbar(); focusEditor(w);
+  }
+  function downloadNote(n) {
+    const name = (noteTitle(n).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'notiz') + '.txt';
+    const url = URL.createObjectURL(new Blob([n.text], { type: 'text/plain;charset=utf-8' }));
+    const a = h('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function notesView(app, w) {
+    const sorted = [...notes.list].sort((a, b) => b.updated - a.updated);
+    if (!notes.get(w.note)) w.note = (notes.get(LS.get('note', null)) || sorted[0] || {}).id || null;
+    const list = h('ol', { class: 'note-list' });
+    const fillList = () => {
+      const q = (w.noteQuery || '').trim().toLowerCase();
+      const hits = sorted.filter((n) => !q || n.text.toLowerCase().includes(q));
+      list.replaceChildren(...hits.map((n) => h('li', null, h('button', { type: 'button', class: 'nav-item note-item' + (n.id === w.note ? ' current' : ''),
+        'aria-current': n.id === w.note ? 'true' : null, 'data-note': n.id,
+        onclick: () => {
+          if (n.id === w.note) return focusEditor(w);
+          dropIfEmpty(w.note);
+          w.note = n.id; w.confirmDelete = false; LS.set('note', n.id);
+          renderWindowBody(app, w); renderTaskbar(); focusEditor(w);
+        } },
+        h('span', { class: 'note-item-text' }, h('strong', null, noteTitle(n)), h('small', null, noteMeta(n)))))));
+      if (q && !hits.length) list.append(h('li', { class: 'hint note-nohit' }, T('notesNoHit')));
+    };
+    fillList();
+    const search = sorted.length > 1 ? h('input', { type: 'search', class: 'gl-search note-search', placeholder: T('notesSearch'), 'aria-label': T('notesSearch'),
+      oninput: (e) => { w.noteQuery = e.target.value; fillList(); } }) : null;
+    if (search) search.value = w.noteQuery || '';
+    const nav = h('nav', { class: 'lesson-nav notes-nav', 'aria-label': T('notesNav') },
+      h('div', { class: 'nav-head' }, icon(app, 32), h('div', null, h('strong', null, C().apps[app.id].title), h('small', null, C().apps[app.id].desc))),
+      h('button', { type: 'button', class: 'btn primary note-new', onclick: () => newNote(app, w) }, '+ ' + T('noteNew')),
+      search, list);
+
+    const n = notes.get(w.note);
+    if (!n) {
+      return [nav, h('div', { class: 'page notes-empty' },
+        h('h1', null, C().apps[app.id].title),
+        h('p', null, T('notesEmpty')),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => newNote(app, w) }, '+ ' + T('noteNew')),
+        h('p', { class: 'hint small' }, T('notesPrivacy')))];
+    }
+
+    const ta = h('textarea', { class: 'note-text', 'aria-label': T('noteText'), placeholder: T('notePlaceholder'), spellcheck: 'true' });
+    ta.value = n.text;
+    const status = h('span', { class: 'note-status', 'aria-live': 'polite' });
+    const count = h('span', { class: 'note-count' });
+    const info = (ok) => {
+      const t = n.text.trim();
+      count.textContent = T('noteCount', { w: t ? t.split(/\s+/).length : 0, c: n.text.length });
+      status.textContent = ok === false ? T('noteSaveFailed') : T('noteSaved', { t: noteTime(n.updated) });
+      status.classList.toggle('bad', ok === false);
+    };
+    ta.addEventListener('input', () => {
+      n.text = ta.value; n.updated = Date.now();
+      info(notes.save());
+      const btn = $(`[data-note="${n.id}"]`, list);
+      if (btn) {
+        $('strong', btn).textContent = noteTitle(n);
+        $('small', btn).textContent = noteMeta(n);
+        if (list.firstElementChild !== btn.parentElement) list.prepend(btn.parentElement);
+      }
+    });
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); info(notes.save()); }
+    });
+    info(true);
+    const del = w.confirmDelete
+      ? h('span', { class: 'note-confirm', role: 'group', 'aria-label': T('noteDeleteConfirm') },
+        h('span', null, T('noteDeleteConfirm')),
+        h('button', { type: 'button', class: 'btn danger', onclick: () => {
+          notes.remove(n.id); w.note = null; w.confirmDelete = false; LS.set('note', null);
+          renderWindowBody(app, w); renderTaskbar();
+        } }, T('noteDeleteYes')),
+        h('button', { type: 'button', class: 'btn', onclick: () => { w.confirmDelete = false; renderWindowBody(app, w); focusEditor(w); } }, T('no')))
+      : h('button', { type: 'button', class: 'btn', onclick: () => {
+        if (!n.text.trim()) { notes.remove(n.id); w.note = null; renderWindowBody(app, w); renderTaskbar(); return; }
+        w.confirmDelete = true; renderWindowBody(app, w);
+        const b = $('.note-confirm .btn', w.el); if (b) b.focus();
+      } }, T('noteDelete'));
+    const dl = h('button', { type: 'button', class: 'btn', title: T('noteDownloadHint'), disabled: !n.text.trim(), onclick: () => downloadNote(n) }, T('noteDownload'));
+    ta.addEventListener('input', () => { dl.disabled = !n.text.trim(); });
+    const main = h('div', { class: 'note-main' },
+      h('div', { class: 'note-bar' }, status, count, h('span', { class: 'spacer' }), dl, del),
+      ta,
+      h('p', { class: 'hint small note-privacy' }, T('notesPrivacy')));
+    return [nav, main];
   }
 
   function quiz(check, id) {
@@ -738,6 +890,14 @@
       hideTerm();
     });
     window.addEventListener('hashchange', openFromHash);
+    window.addEventListener('storage', (e) => {
+      if (e.key !== NOTES_KEY) return;
+      notes.list = loadNotes();
+      const app = S.apps.find((a) => a.type === 'notes');
+      const w = app && state.windows.get(app.id);
+      if (w && !(document.activeElement && document.activeElement.classList.contains('note-text'))) renderWindowBody(app, w);
+      renderTaskbar();
+    });
     if (!openFromHash() && !LS.get('seen', false)) { openApp('start'); LS.set('seen', true); }
   }
   init();

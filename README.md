@@ -20,13 +20,15 @@ mit Tickets, Hardware-Rollout, CMDB und Skripten.
 | Gute Adressen | Fünf ausgewählte Links (Anbieter, Kurs, Leitfaden, News, Forum) |
 | Glossar | Alle 26 Fachbegriffe, im ukrainischen Modus mit dem deutschen Wort |
 | Bibliothek | Bonus zum Vertiefen: neun ausführliche Artikel (A2, A5, A7, A8, D1 bis D5), Deutsch und Ukrainisch |
+| Notizen | Unten links in der Taskleiste: eigene Notizen anlegen, durchsuchen, löschen und als .txt sichern |
 
 Jede Lektion hat denselben Aufbau: Situation, Erklärung, Bild (und wo es hinkt),
 Merk dir diese Begriffe, Aufgabe, Kurz-Check, Weiterlesen in der Bibliothek
 (freiwillig). Fachbegriffe sind antippbar und zeigen eine kurze Erklärung.
 
-Der Lernfortschritt bleibt im Browser (localStorage). Es gibt keinen Server,
-kein Tracking und keine Anmeldung.
+Der Lernfortschritt und die Notizen bleiben im Browser (localStorage). Es gibt
+keinen Server, kein Tracking und keine Anmeldung. Wer die Browserdaten löscht,
+verliert auch die Notizen, deshalb lassen sie sich als Textdatei sichern.
 
 ## Starten
 
