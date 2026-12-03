@@ -212,9 +212,14 @@
       if (lesson && lesson !== w.lesson) { w.lesson = lesson; renderWindowBody(app, w); }
       w.minimized = false; w.el.hidden = false;
     }
+    setLast(id, w.lesson);
     focusWin(id);
     updateHash();
     renderTaskbar();
+  }
+  function setLast(appId, lesson) {
+    if (!lesson) return;
+    state.last = { app: appId, lesson }; LS.set('last', state.last);
   }
   function firstOpenLesson(app) {
     return app.lessons.find((l) => !state.done.has(key(app.id, l))) || app.lessons[0];
@@ -312,7 +317,7 @@
         const done = state.done.has(key(app.id, l));
         return h('li', null, h('button', { type: 'button', class: 'nav-item' + (l === w.lesson ? ' current' : '') + (done ? ' done' : ''),
           'aria-current': l === w.lesson ? 'page' : null,
-          onclick: () => { w.lesson = l; renderWindowBody(app, w); updateHash(); } },
+          onclick: () => { w.lesson = l; setLast(app.id, l); renderWindowBody(app, w); updateHash(); } },
           h('span', { class: 'nav-num', 'aria-hidden': 'true' }, done ? '✓' : String(i + 1)),
           h('span', null, C().lessons[l].title)));
       })));
@@ -327,7 +332,6 @@
   function lessonContent(app, w) {
     const id = w.lesson;
     const L = C().lessons[id];
-    state.last = { app: app.id, lesson: id }; LS.set('last', state.last);
     const out = [];
     out.push(h('header', { class: 'lesson-head' },
       h('div', { class: 'eyebrow' }, C().apps[app.id].title + ' · ' + T('minutes', { n: L.minutes })),
@@ -374,9 +378,7 @@
     return out;
   }
   function goTo(x) {
-    const w = state.windows.get(x.app);
-    if (w) { w.lesson = x.lesson; renderWindowBody(appById(x.app), w); focusWin(x.app); }
-    else openApp(x.app, x.lesson);
+    openApp(x.app, x.lesson);
     const ww = state.windows.get(x.app);
     const art = ww && $('.lesson', ww.el);
     if (art) { art.scrollTop = 0; art.focus({ preventScroll: true }); }
