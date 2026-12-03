@@ -16,7 +16,9 @@ window.SHARED = {
     { id: 'papierkorb', color: '#475569', icon: 'trash',     type: 'trash' },
     /* Notizen: sitzt unten links in der Taskleiste, nicht auf dem Desktop.
        Gespeichert wird nur im Browser (localStorage, Schlüssel kiw.notes). */
-    { id: 'notizen',    color: '#4f46e5', icon: 'notes',     type: 'notes', desk: false }
+    { id: 'notizen',    color: '#4f46e5', icon: 'notes',     type: 'notes', desk: false },
+    /* Einstellungen: Sprache, Darstellung, Fortschritt. Über das Startmenü erreichbar. */
+    { id: 'einstellungen', color: '#334155', icon: 'settings', type: 'settings', desk: false }
   ],
 
   /* Bibliothek: ausführliche Artikel als Markdown-Dateien in

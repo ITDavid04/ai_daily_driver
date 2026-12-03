@@ -89,6 +89,19 @@ window.CONTENT.de = {
     clockOpen: 'Uhr und Kalender',
     prevMonth: 'Vorheriger Monat',
     nextMonth: 'Nächster Monat',
+    settingsSub: 'Sprache, Darstellung, Fortschritt',
+    settingsLang: 'Sprache',
+    settingsTheme: 'Darstellung',
+    themeAuto: 'Automatisch',
+    themeLight: 'Hell',
+    themeDark: 'Dunkel',
+    themeHint: 'Automatisch folgt der Einstellung deines Systems.',
+    settingsProgress: 'Lernfortschritt',
+    notesExportAll: 'Alle Notizen als .txt sichern',
+    notesOpen: 'Notizen öffnen',
+    notesFile: 'notizen',
+    settingsAbout: 'Über diese App',
+    aboutText: 'Stand {stand}. Fortschritt, Notizen und Einstellungen bleiben nur in diesem Browser. Es gibt kein Konto und kein Tracking.',
     clock: 'de-DE'
   },
 
@@ -102,7 +115,8 @@ window.CONTENT.de = {
     glossar:    { title: 'Glossar', desc: 'Alle Fachbegriffe' },
     bibliothek: { title: 'Bibliothek', desc: 'Bonus: neun ausführliche Artikel zum Vertiefen' },
     papierkorb: { title: 'Papierkorb', desc: '' },
-    notizen:    { title: 'Notizen', desc: 'Deine eigenen Notizen, nur in diesem Browser' }
+    notizen:    { title: 'Notizen', desc: 'Deine eigenen Notizen, nur in diesem Browser' },
+    einstellungen: { title: 'Einstellungen', desc: 'Sprache, Darstellung und mehr' }
   },
 
   articleGroups: {

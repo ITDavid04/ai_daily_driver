@@ -12,6 +12,7 @@
 
   const state = {
     lang: LS.get('lang', (navigator.language || '').toLowerCase().startsWith('uk') ? 'uk' : 'de'),
+    theme: LS.get('theme', 'auto'),    // auto | light | dark
     done: new Set(LS.get('done', [])),
     last: LS.get('last', null),        // {app, lesson}
     windows: new Map(),                // appId -> {el, lesson, minimized, maximized}
@@ -56,6 +57,7 @@
     glossary: '<text x="12" y="16.5" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" fill="currentColor">Aa</text><path d="M5 19.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     library: '<path d="M5 4h3v16H5zM9.5 4h3v16h-3z" fill="currentColor"/><path d="M14.2 5.2l2.9-.8 3.6 14.9-2.9.8z" fill="currentColor" opacity=".8"/>',
     trash: '<path d="M6 8h12l-1 12H7zM9 8V5.5h6V8M4.5 8h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    settings: '<path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10.6 3.5h2.8l.5 2.3 1.7.9 2.2-.8 1.4 2.4-1.7 1.6v1.9l1.7 1.6-1.4 2.4-2.2-.8-1.7.9-.5 2.3h-2.8l-.5-2.3-1.7-.9-2.2.8-1.4-2.4 1.7-1.6v-1.9L4.6 8.3 6 5.9l2.2.8 1.7-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
     notes: '<path d="M6 3.5h8.5L18.5 7.5v13H6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 11h6.5M9 14h6.5M9 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
   };
   const icon = (app, size) => {
@@ -63,7 +65,17 @@
     return h('span', { class: 'app-icon', style: `--c:${app.color};width:${s}px;height:${s}px`, 'aria-hidden': 'true',
       html: `<svg viewBox="0 0 24 24" width="${Math.round(s * 0.62)}" height="${Math.round(s * 0.62)}">${GLYPH[app.icon]}</svg>` });
   };
-  const startGlyph = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="6" fill="url(#sg)"/><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><path d="M12 6.5l1.4 3.6 3.6 1.4-3.6 1.4L12 16.5l-1.4-3.6L7 11.5l3.6-1.4z" fill="#fff"/></svg>';
+  /* Startknopf unten links: runde Kugel mit dem Pinguin aus dem Hintergrund */
+  const PENGUIN = '<path d="M158 50 C 145 45 128 40 118 36 C 100 26 80 30 72 48 C 66 62 68 80 66 96 C 56 130 46 170 46 210 C 46 245 54 272 66 288 L 58 300 L 82 296 C 96 300 112 300 124 294 C 140 270 146 230 144 190 C 142 150 132 112 118 86 C 116 76 120 66 128 60 C 138 56 150 54 158 50 Z" fill="#0b1a33"/>' +
+    '<path d="M118 88 C 132 115 140 150 141 190 C 142 228 136 262 122 288 C 112 292 100 292 92 288 C 98 250 100 215 100 180 C 100 140 104 110 118 88 Z" fill="#fff"/>' +
+    '<path d="M110 68 C 120 72 126 86 121 102 C 113 96 106 84 110 68 Z" fill="#ffc94d"/>' +
+    '<path d="M127 60 C 137 57 147 55 157 50.5 C 148 57 138 61.5 127 62.5 Z" fill="#f29a1f"/>';
+  const ORB = '<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs>' +
+    '<radialGradient id="orb-g" cx="50%" cy="30%" r="78%"><stop offset="0" stop-color="#e9f5ff"/><stop offset=".55" stop-color="#8cc3f2"/><stop offset="1" stop-color="#2a6fc4"/></radialGradient>' +
+    '<linearGradient id="orb-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+    '<circle cx="20" cy="20" r="18.5" fill="url(#orb-g)" stroke="#06214f" stroke-opacity=".55"/>' +
+    '<g transform="translate(19.5 21.5) skewY(-6) scale(.112) translate(-102 -165)">' + PENGUIN + '</g>' +
+    '<ellipse cx="20" cy="11.5" rx="13" ry="7.5" fill="url(#orb-s)"/></svg>';
 
   /* ---------- Inline-Markup ---------- */
   function inline(text) {
@@ -238,10 +250,11 @@
   const PINNED = ['start', 'grundlagen', 'ziel', 'uebungen', 'bonus', 'glossar'];
   function renderTaskbar() {
     const center = $('#taskbar-apps');
-    const ids = [...PINNED, ...[...state.windows.keys()].filter((id) => !PINNED.includes(id) && appById(id).type !== 'notes')];
+    const ids = [...PINNED, ...[...state.windows.keys()].filter((id) => !PINNED.includes(id))];
+    $('#tb-left').replaceChildren(
+      h('button', { type: 'button', class: 'tb-orb', id: 'start-btn', 'aria-label': T('start'), 'aria-expanded': String(!$('#start-menu').hidden),
+        'aria-controls': 'start-menu', title: T('start'), html: ORB, onclick: toggleStart }));
     center.replaceChildren(
-      h('button', { type: 'button', class: 'tb-btn tb-start', id: 'start-btn', 'aria-label': T('start'), 'aria-expanded': String(!$('#start-menu').hidden),
-        'aria-controls': 'start-menu', title: T('start'), html: startGlyph, onclick: toggleStart }),
       ...ids.map((id) => {
         const app = appById(id);
         const w = state.windows.get(id);
@@ -252,25 +265,6 @@
           onclick: () => taskbarClick(id) }, icon(app, 26));
       })
     );
-    renderNotesWidget();
-    const lang = $('#lang-btn');
-    lang.innerHTML = `<span class="${state.lang === 'de' ? 'on' : ''}">DE</span><span class="sep">|</span><span class="${state.lang === 'uk' ? 'on' : ''}">УКР</span>`;
-    lang.setAttribute('aria-label', T('langButton') + ': ' + C().langName);
-    lang.title = T('langButton');
-  }
-  /* Widget unten links: öffnet die Notizen und zeigt, wie viele es gibt. */
-  function renderNotesWidget() {
-    const app = S.apps.find((a) => a.type === 'notes');
-    const box = $('#tb-left');
-    if (!app || !box) return;
-    const w = state.windows.get(app.id);
-    const active = w && !w.minimized && w.el.classList.contains('active');
-    const count = notesCount(notes.list.length);
-    box.replaceChildren(h('button', { type: 'button', class: 'tb-notes' + (w ? ' open' : '') + (active ? ' active' : ''),
-      title: C().apps[app.id].desc, 'aria-label': C().apps[app.id].title + ', ' + count,
-      onclick: () => taskbarClick(app.id) },
-      icon(app, 26),
-      h('span', { class: 'tb-notes-text', 'aria-hidden': 'true' }, h('strong', null, C().apps[app.id].title), h('small', null, count))));
   }
   function taskbarClick(id) {
     const w = state.windows.get(id);
@@ -375,32 +369,28 @@
     const last = state.last && appById(state.last.app) ? state.last : null;
     const nextUp = allLessons.find((x) => !state.done.has(key(x.app, x.lesson)));
     const target = last || nextUp;
+    const side = (id, sub) => h('button', { type: 'button', class: 'sm-side-item', onclick: () => { closeStart(); openApp(id); } },
+      icon(appById(id), 30), h('span', null, h('strong', null, C().apps[id].title), h('small', null, sub)));
     m.replaceChildren(
-      h('div', { class: 'sm-head' }, h('strong', null, T('appTitle')), h('span', null, T('appSubtitle'))),
-      h('div', { class: 'sm-section' }, T('pinned')),
-      h('div', { class: 'sm-grid' }, S.apps.filter((a) => a.id !== 'papierkorb').map((app) => app.type === 'external'
-        ? h('a', { class: 'sm-app', href: app.url, target: '_blank', rel: 'noopener', onclick: closeStart }, icon(app, 36), h('span', null, C().apps[app.id].title))
-        : h('button', { type: 'button', class: 'sm-app', onclick: () => { closeStart(); openApp(app.id); } }, icon(app, 36), h('span', null, C().apps[app.id].title)))),
-      h('div', { class: 'sm-section' }, T('continue')),
-      target
-        ? h('button', { type: 'button', class: 'sm-continue', onclick: () => { closeStart(); openApp(target.app, target.lesson); } },
-          icon(appById(target.app), 32),
-          h('span', null, h('strong', null, C().lessons[target.lesson].title), h('small', null, C().apps[target.app].title)))
-        : h('p', { class: 'sm-empty' }, T('continueEmpty')),
-      h('div', { class: 'sm-foot' },
-        h('div', { class: 'sm-progress' },
-          h('div', { class: 'bar' }, h('span', { style: `width:${Math.round(progressRatio() * 100)}%` })),
-          h('small', null, progressText())),
-        state.askReset
-          ? h('div', { class: 'sm-confirm', role: 'group', 'aria-label': T('resetConfirm') },
-            h('span', null, T('resetConfirm')),
-            h('button', { type: 'button', class: 'btn primary', onclick: (e) => {
-              e.stopPropagation(); state.askReset = false;
-              state.done.clear(); saveDone(); state.last = null; LS.set('last', null); rerenderAll();
-            } }, T('yes')),
-            h('button', { type: 'button', class: 'btn', onclick: (e) => { e.stopPropagation(); state.askReset = false; renderStart(); } }, T('no')))
-          : h('button', { type: 'button', class: 'link-btn', onclick: (e) => { e.stopPropagation(); state.askReset = true; renderStart(); } }, T('resetProgress')))
-    );
+      h('div', { class: 'sm-main' },
+        h('div', { class: 'sm-head' }, h('strong', null, T('appTitle')), h('span', null, T('appSubtitle'))),
+        h('div', { class: 'sm-section' }, T('pinned')),
+        h('div', { class: 'sm-grid' }, S.apps.filter((a) => a.id !== 'papierkorb' && a.desk !== false).map((app) => app.type === 'external'
+          ? h('a', { class: 'sm-app', href: app.url, target: '_blank', rel: 'noopener', onclick: closeStart }, icon(app, 36), h('span', null, C().apps[app.id].title))
+          : h('button', { type: 'button', class: 'sm-app', onclick: () => { closeStart(); openApp(app.id); } }, icon(app, 36), h('span', null, C().apps[app.id].title)))),
+        h('div', { class: 'sm-section' }, T('continue')),
+        target
+          ? h('button', { type: 'button', class: 'sm-continue', onclick: () => { closeStart(); openApp(target.app, target.lesson); } },
+            icon(appById(target.app), 32),
+            h('span', null, h('strong', null, C().lessons[target.lesson].title), h('small', null, C().apps[target.app].title)))
+          : h('p', { class: 'sm-empty' }, T('continueEmpty')),
+        h('div', { class: 'sm-foot' },
+          h('div', { class: 'sm-progress' },
+            h('div', { class: 'bar' }, h('span', { style: `width:${Math.round(progressRatio() * 100)}%` })),
+            h('small', null, progressText())))),
+      h('div', { class: 'sm-side' },
+        side('notizen', notesCount(notes.list.length)),
+        side('einstellungen', T('settingsSub'))));
   }
   function toggleStart(e) {
     if (e) e.stopPropagation();
@@ -409,7 +399,7 @@
     if (m.hidden) { renderStart(); m.hidden = false; $('#start-btn').setAttribute('aria-expanded', 'true'); const f = $('.sm-app', m); if (f) f.focus(); }
     else closeStart();
   }
-  function closeStart() { state.askReset = false; const m = $('#start-menu'); if (!m.hidden) { m.hidden = true; const b = $('#start-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); } } }
+  function closeStart() { const m = $('#start-menu'); if (!m.hidden) { m.hidden = true; const b = $('#start-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); } } }
 
   /* ---------- Fenster ---------- */
   const isSmall = () => window.matchMedia('(max-width: 760px)').matches;
@@ -534,6 +524,7 @@
     else if (app.type === 'links') body.replaceChildren(linksView());
     else if (app.type === 'trash') body.replaceChildren(trashView());
     else if (app.type === 'notes') body.replaceChildren(...notesView(app, w));
+    else if (app.type === 'settings') body.replaceChildren(settingsView(app, w));
   }
 
   function lessonView(app, w) {
@@ -709,8 +700,15 @@
     renderWindowBody(app, w); renderTaskbar(); focusEditor(w);
   }
   function downloadNote(n) {
-    const name = (noteTitle(n).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'notiz') + '.txt';
-    const url = URL.createObjectURL(new Blob([n.text], { type: 'text/plain;charset=utf-8' }));
+    saveText((noteTitle(n).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'notiz') + '.txt', n.text);
+  }
+  function downloadAllNotes() {
+    const all = [...notes.list].filter((n) => n.text.trim()).sort((a, b) => b.updated - a.updated);
+    const text = all.map((n) => '# ' + noteTitle(n) + '   (' + new Date(n.updated).toLocaleString(T('clock')) + ')\n\n' + n.text.trim()).join('\n\n----------\n\n') + '\n';
+    saveText(T('notesFile') + '-' + new Date().toISOString().slice(0, 10) + '.txt', text);
+  }
+  function saveText(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const a = h('a', { href: url, download: name });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -796,6 +794,62 @@
       ta,
       h('p', { class: 'hint small note-privacy' }, T('notesPrivacy')));
     return [nav, main];
+  }
+
+  /* ---------- Einstellungen ---------- */
+  const viewerTheme = document.documentElement.getAttribute('data-theme');   // falls ein Viewer das Thema vorgibt
+  function applyTheme() {
+    const t = state.theme === 'light' || state.theme === 'dark' ? state.theme : viewerTheme;
+    if (t) document.documentElement.setAttribute('data-theme', t);
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  function setTheme(t) {
+    state.theme = t; LS.set('theme', t); applyTheme();
+    const w = state.windows.get('einstellungen');
+    if (w) renderWindowBody(appById('einstellungen'), w);
+  }
+  function choice(name, label, options, current, onPick, hint) {
+    return h('fieldset', { class: 'set-group' },
+      h('legend', null, label),
+      h('div', { class: 'seg', role: 'radiogroup' }, options.map(([value, text, lang]) => {
+        const input = h('input', { type: 'radio', name, value, id: name + '-' + value, onchange: () => onPick(value) });
+        input.checked = value === current;
+        return h('label', { class: 'seg-opt', for: name + '-' + value, lang: lang || null }, input, h('span', null, text));
+      })),
+      hint ? h('p', { class: 'hint small' }, hint) : null);
+  }
+  function settingsView(app, w) {
+    const loc = T('clock');
+    const [y, mo] = S.stand.split('-').map(Number);
+    const stand = new Date(y, mo - 1, 1).toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+    const reset = w.askReset
+      ? h('div', { class: 'sm-confirm', role: 'group', 'aria-label': T('resetConfirm') },
+        h('span', null, T('resetConfirm')),
+        h('button', { type: 'button', class: 'btn danger', onclick: () => {
+          w.askReset = false; state.done.clear(); saveDone(); state.last = null; LS.set('last', null); rerenderAll();
+        } }, T('yes')),
+        h('button', { type: 'button', class: 'btn', onclick: () => { w.askReset = false; renderWindowBody(app, w); } }, T('no')))
+      : h('button', { type: 'button', class: 'btn', disabled: state.done.size === 0, onclick: () => { w.askReset = true; renderWindowBody(app, w); const b = $('.sm-confirm .btn', w.el); if (b) b.focus(); } }, T('resetProgress'));
+    const n = notes.list.filter((x) => x.text.trim()).length;
+    return h('div', { class: 'page settings' },
+      h('h1', null, C().apps[app.id].title),
+      choice('set-lang', T('settingsLang'), [['de', 'Deutsch', 'de'], ['uk', 'Українська', 'uk']], state.lang, (v) => setLang(v)),
+      choice('set-theme', T('settingsTheme'), [['auto', T('themeAuto')], ['light', T('themeLight')], ['dark', T('themeDark')]], state.theme, (v) => setTheme(v), T('themeHint')),
+      h('section', { class: 'set-group' },
+        h('h2', null, T('settingsProgress')),
+        h('div', { class: 'set-progress' },
+          h('div', { class: 'bar' }, h('span', { style: `width:${Math.round(progressRatio() * 100)}%` })),
+          h('small', null, progressText())),
+        reset),
+      h('section', { class: 'set-group' },
+        h('h2', null, C().apps.notizen.title),
+        h('p', { class: 'hint' }, notesCount(n) + '. ' + T('notesPrivacy')),
+        h('div', { class: 'set-row' },
+          h('button', { type: 'button', class: 'btn', onclick: () => openApp('notizen') }, T('notesOpen')),
+          h('button', { type: 'button', class: 'btn', disabled: n === 0, onclick: downloadAllNotes }, T('notesExportAll')))),
+      h('section', { class: 'set-group' },
+        h('h2', null, T('settingsAbout')),
+        h('p', { class: 'hint' }, T('aboutText', { stand }))));
   }
 
   function quiz(check, id) {
@@ -955,9 +1009,9 @@
   function init() {
     document.documentElement.lang = state.lang;
     document.title = T('appTitle') + ' · ' + T('appSubtitle');
+    applyTheme();
     renderDesktop(); renderTaskbar(); tickClock();
     setInterval(tickClock, 30000);
-    $('#lang-btn').addEventListener('click', () => setLang(state.lang === 'de' ? 'uk' : 'de'));
     $('#clock').addEventListener('click', (e) => { e.stopPropagation(); if (!closeClockPop()) { closeStart(); openClockPop(); } });
 
     document.addEventListener('click', (e) => {
