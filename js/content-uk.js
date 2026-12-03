@@ -84,6 +84,9 @@ window.CONTENT.uk = {
     noteDelete: 'Видалити',
     noteDeleteConfirm: 'Справді видалити нотатку?',
     noteDeleteYes: 'Так, видалити',
+    clockOpen: 'Годинник і календар',
+    prevMonth: 'Попередній місяць',
+    nextMonth: 'Наступний місяць',
     clock: 'uk-UA'
   },
 

@@ -59,20 +59,13 @@ body {
   line-height: 1.55;
   color: var(--text);
   overflow: hidden;
-  background:
-    radial-gradient(1100px 700px at 72% 38%, rgba(147, 197, 253, .85), transparent 60%),
-    radial-gradient(900px 650px at 30% 70%, rgba(196, 181, 253, .75), transparent 62%),
-    radial-gradient(700px 500px at 15% 15%, rgba(165, 243, 252, .6), transparent 60%),
-    radial-gradient(800px 600px at 90% 90%, rgba(253, 186, 116, .45), transparent 60%),
-    linear-gradient(160deg, #dbe7f7, #e9e4f7 55%, #f3e9e1);
-  background-attachment: fixed;
+  /* Eigener Hintergrund (img/wallpaper.svg): Lichtschweife und ein Pinguin */
+  background: #2a7fdc url(../img/wallpaper.svg) 62% 48% / cover no-repeat fixed;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) body { background:
-      radial-gradient(1100px 700px at 72% 38%, rgba(37, 99, 235, .45), transparent 60%),
-      radial-gradient(900px 650px at 30% 70%, rgba(109, 40, 217, .40), transparent 62%),
-      radial-gradient(800px 600px at 90% 90%, rgba(194, 65, 12, .25), transparent 60%),
-      linear-gradient(160deg, #0d1424, #151129 55%, #1d1512); }
+      linear-gradient(rgba(3, 8, 24, .5), rgba(3, 8, 24, .5)),
+      #0a2a66 url(../img/wallpaper.svg) 62% 48% / cover no-repeat fixed; }
 }
 
 button { font: inherit; color: inherit; }
@@ -93,13 +86,10 @@ a { color: var(--accent); }
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
   padding: 8px 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
 }
-.desk-icon:hover { background: rgba(255, 255, 255, .35); border-color: rgba(255, 255, 255, .5); }
+.desk-icon:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .28); }
 .desk-icon:active { transform: scale(.97); }
-.desk-label { font-size: 12.5px; line-height: 1.25; text-align: center; color: #111; text-shadow: 0 1px 2px rgba(255, 255, 255, .7); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) .desk-icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
-  :root:not([data-theme=light]) .desk-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
-}
+/* Weiße Beschriftung mit Schatten, wie auf dem klassischen Desktop */
+.desk-label { font-size: 12.5px; line-height: 1.25; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .75), 0 0 6px rgba(0, 0, 0, .35); }
 
 .app-icon {
   display: inline-grid; place-items: center; flex: none; color: #fff;
@@ -150,7 +140,12 @@ a { color: var(--accent); }
 .tb-lang:hover { background: rgba(127, 127, 127, .16); }
 .tb-lang .on { color: var(--accent); }
 .tb-lang .sep { margin: 0 6px; opacity: .45; }
-.tb-clock { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; line-height: 1.3; padding: 0 8px; }
+.tb-clock {
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 40px; padding: 0 10px;
+  border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 12px; line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.tb-clock:hover, .tb-clock[aria-expanded=true] { background: rgba(127, 127, 127, .16); }
 /* Notizen-Widget unten links */
 .tb-left { position: absolute; left: 8px; display: flex; align-items: center; }
 .tb-notes {
@@ -171,9 +166,11 @@ a { color: var(--accent); }
 @media (max-width: 760px) {
   .taskbar { justify-content: flex-start; padding-left: 4px; }
   .tb-left { position: static; }
-  .tb-center { overflow-x: auto; max-width: calc(100vw - 170px); scrollbar-width: none; }
+  .tb-center { overflow-x: auto; max-width: calc(100vw - 225px); scrollbar-width: none; }
   .tb-btn { width: 40px; }
-  .tb-clock { display: none; }
+  .tb-clock { padding: 0 6px; }
+  .tb-clock span + span { display: none; }
+  .tb-lang { padding: 0 6px; }
 }
 
 /* ---------- Startmenü ---------- */
@@ -511,3 +508,26 @@ th { font-weight: 600; background: rgba(127, 127, 127, .08); }
 }
 .note-text:focus { outline: 2px solid var(--c); outline-offset: -1px; }
 .note-privacy { margin: 0; }
+
+/* ---------- Uhr und Kalender (Klick auf die Uhrzeit) ---------- */
+.clock-pop {
+  position: fixed; right: 8px; bottom: 56px; z-index: 6000; width: 330px; max-width: calc(100vw - 16px);
+  padding: 16px 18px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: var(--shadow);
+}
+.cp-top { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.cp-face { flex: none; width: 116px; height: 116px; }
+.cp-face svg { display: block; width: 100%; height: 100%; }
+.cp-time { font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cp-date { margin-top: 4px; font-size: 13.5px; color: var(--text-2); }
+.cp-cal { padding-top: 10px; }
+.cp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cp-head strong { font-size: 14px; font-weight: 600; }
+.cp-nav { width: 32px; height: 30px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 16px; }
+.cp-nav:hover { background: rgba(127, 127, 127, .16); }
+.cp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cp-wd { padding: 4px 0; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+.cp-day { padding: 6px 0; border-radius: 6px; }
+.cp-day.out { opacity: .38; }
+.cp-day.today { background: var(--accent); color: #fff; font-weight: 600; }

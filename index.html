@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Werkstatt · LLMs und Agenten verstehen</title>
 <meta name="description" content="Lern-App für IT-Fachkräfte: Sprachmodelle und Agenten verstehen, steuern und prüfen. Auf Deutsch und Ukrainisch.">
-<meta name="theme-color" content="#dfe8f5">
+<meta name="theme-color" content="#2a7fdc">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -20,13 +20,14 @@
 
 <div id="start-menu" class="start-menu" hidden role="dialog" aria-label="Start"></div>
 <div id="term-pop" class="term-pop" hidden role="tooltip"></div>
+<div id="clock-pop" class="clock-pop" hidden role="dialog"></div>
 
 <footer id="taskbar" class="taskbar">
   <div id="tb-left" class="tb-left"></div>
   <div id="taskbar-apps" class="tb-center"></div>
   <div class="tb-tray">
     <button type="button" id="lang-btn" class="tb-lang"></button>
-    <div id="clock" class="tb-clock" aria-live="off"></div>
+    <button type="button" id="clock" class="tb-clock" aria-expanded="false" aria-controls="clock-pop"></button>
   </div>
 </footer>
 
