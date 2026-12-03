@@ -13,7 +13,10 @@ window.SHARED = {
     { id: 'bibliothek', color: '#3f6212', icon: 'library',   type: 'articles' },
     { id: 'links',      color: '#0f766e', icon: 'links',     type: 'links' },
     { id: 'glossar',    color: '#a16207', icon: 'glossary',  type: 'glossary' },
-    { id: 'papierkorb', color: '#475569', icon: 'trash',     type: 'trash' }
+    { id: 'papierkorb', color: '#475569', icon: 'trash',     type: 'trash' },
+    /* Notizen: sitzt unten links in der Taskleiste, nicht auf dem Desktop.
+       Gespeichert wird nur im Browser (localStorage, Schlüssel kiw.notes). */
+    { id: 'notizen',    color: '#4f46e5', icon: 'notes',     type: 'notes', desk: false }
   ],
 
   /* Bibliothek: ausführliche Artikel als Markdown-Dateien in
