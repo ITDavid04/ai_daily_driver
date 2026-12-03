@@ -1,4 +1,4 @@
-/* KI-Werkstatt: Desktop, Fenster, Lektionen, Glossar, Sprachumschaltung.
+/* KI-Werkstatt: Desktop, Fenster, Lektionen, Bibliothek, Glossar, Sprachumschaltung.
    Ohne Abhängigkeiten, läuft direkt auf GitHub Pages. */
 (function () {
   'use strict';
@@ -54,7 +54,7 @@
     bonus: '<rect x="4" y="9" width="16" height="11" rx="1.5" fill="currentColor"/><rect x="3" y="6.5" width="18" height="4" rx="1" fill="currentColor" opacity=".75"/><path d="M12 6.5V20" stroke="#0003" stroke-width="2"/><path d="M12 6.5C10 3 6.5 3.5 7.5 6.2M12 6.5c2-3.5 5.5-3 4.5-.3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
     links: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16" fill="none" stroke="currentColor" stroke-width="1.6"/>',
     glossary: '<text x="12" y="16.5" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" fill="currentColor">Aa</text><path d="M5 19.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
-    wiki: '<path d="M12 20c0-6 2-10 7-13-6 0-9 3-9 7M12 20c0-4-2-7-6-8 0 4 2 7 6 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>',
+    library: '<path d="M5 4h3v16H5zM9.5 4h3v16h-3z" fill="currentColor"/><path d="M14.2 5.2l2.9-.8 3.6 14.9-2.9.8z" fill="currentColor" opacity=".8"/>',
     trash: '<path d="M6 8h12l-1 12H7zM9 8V5.5h6V8M4.5 8h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
   };
   const icon = (app, size) => {
@@ -97,6 +97,113 @@
       ));
     }
     return null;
+  }
+
+  /* ---------- Markdown für die Bibliothek ----------
+     Bewusst klein: Überschriften, Absätze, Listen (auch verschachtelt),
+     Tabellen, Zitate, Codeblöcke, Trennlinien, **fett**, *kursiv*, `code`
+     und Links. Alles wird escaped, HTML aus den Dateien wird nicht ausgeführt. */
+  function mdInline(text) {
+    let s = esc(text);
+    const keep = [];
+    const stash = (html) => { keep.push(html); return '\u0000' + (keep.length - 1) + '\u0000'; };
+    s = s.replace(/`([^`]+)`/g, (_, c) => stash(`<code>${c}</code>`));
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) => stash(`<a href="${u}" target="_blank" rel="noopener">${t}</a>`));
+    s = s.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+    return s;
+  }
+  const indentOf = (line) => line.match(/^ */)[0].length;
+  const LIST_RE = /^( *)([-*+]|\d+[.)])\s+(.*)$/;
+  const isTableSep = (line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(line || '');
+  const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+
+  function mdBlocks(lines) {
+    let out = '';
+    let i = 0;
+    const startsBlock = (l, next) => /^ *(```|#{1,6} |>|---\s*$|\*\*\*\s*$)/.test(l) || LIST_RE.test(l) || (/^\s*\|/.test(l) && isTableSep(next));
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      let m;
+      if ((m = line.match(/^ *```\s*([\w-]*)/))) {
+        const lang = m[1]; const buf = []; i++;
+        while (i < lines.length && !/^ *```\s*$/.test(lines[i])) buf.push(lines[i++]);
+        i++;
+        out += `<pre class="code" data-lang="${esc(lang)}"><code>${esc(buf.join('\n'))}</code></pre>`;
+        continue;
+      }
+      if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+        const n = Math.max(2, m[1].length);   // h1 ist der Artikeltitel
+        out += `<h${n}>${mdInline(m[2])}</h${n}>`; i++; continue;
+      }
+      if (/^ *(---|\*\*\*)\s*$/.test(line)) { out += '<hr>'; i++; continue; }
+      if (/^ *>/.test(line)) {
+        const buf = [];
+        while (i < lines.length && /^ *>/.test(lines[i])) buf.push(lines[i++].replace(/^ *> ?/, ''));
+        out += `<blockquote>${mdBlocks(buf)}</blockquote>`;
+        continue;
+      }
+      if (/^\s*\|/.test(line) && isTableSep(lines[i + 1])) {
+        const head = cells(line); i += 2;
+        const rows = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+        out += '<div class="table-wrap"><table><thead><tr>' + head.map((c) => `<th scope="col">${mdInline(c)}</th>`).join('') +
+          '</tr></thead><tbody>' + rows.map((r) => '<tr>' + r.map((c) => `<td>${mdInline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>';
+        continue;
+      }
+      if ((m = line.match(LIST_RE))) {
+        const base = m[1].length;
+        const ordered = /\d/.test(m[2]);
+        const items = [];
+        while (i < lines.length) {
+          const l = lines[i];
+          const lm = l.match(LIST_RE);
+          if (lm && lm[1].length === base && /\d/.test(lm[2]) === ordered) {
+            items.push({ start: lm[2], body: [lm[3]], pad: lm[1].length + lm[2].length + 1 }); i++; continue;
+          }
+          if (!l.trim()) {
+            // Leerzeile: Liste geht weiter, wenn danach eingerückt oder ein weiterer Punkt folgt
+            let j = i + 1; while (j < lines.length && !lines[j].trim()) j++;
+            const nl = lines[j];
+            const nm = nl && nl.match(LIST_RE);
+            if (nl && (indentOf(nl) > base || (nm && nm[1].length === base && /\d/.test(nm[2]) === ordered))) { items[items.length - 1].body.push(''); i++; continue; }
+            break;
+          }
+          if (indentOf(l) > base) { const it = items[items.length - 1]; it.body.push(l.slice(Math.min(indentOf(l), it.pad))); i++; continue; }
+          if (lm || startsBlock(l, lines[i + 1])) break;
+          items[items.length - 1].body.push(l); i++;   // Fortsetzungszeile ohne Einrückung
+        }
+        const startNum = ordered ? parseInt(items[0].start, 10) : 1;
+        const tag = ordered ? 'ol' : 'ul';
+        out += `<${tag}${ordered && startNum !== 1 ? ` start="${startNum}"` : ''}>` + items.map((it) => {
+          const inner = mdBlocks(it.body);
+          const tight = !it.body.some((b) => !b.trim());
+          return '<li>' + (tight ? inner.replace(/^<p>([\s\S]*?)<\/p>/, '$1') : inner) + '</li>';
+        }).join('') + `</${tag}>`;
+        continue;
+      }
+      const buf = [line.trim()]; i++;
+      while (i < lines.length && lines[i].trim() && !startsBlock(lines[i], lines[i + 1])) buf.push(lines[i++].trim());
+      out += `<p>${mdInline(buf.join(' '))}</p>`;
+    }
+    return out;
+  }
+
+  /* Zerlegt einen Artikel: Titel, Metazeile der Wiki-Reihe (wird ausgeblendet),
+     Text und den YAML-Block mit Quellen am Ende (wird eingeklappt gezeigt). */
+  function parseArticle(src) {
+    let text = src.replace(/\r\n?/g, '\n');
+    let meta = '';
+    const y = text.match(/\n```ya?ml\n([\s\S]*?)\n```\s*$/);
+    if (y) { meta = y[1]; text = text.slice(0, y.index); }
+    let title = '';
+    const t = text.match(/^\s*# (.+)\n/);
+    if (t) { title = t[1].replace(/^KI-[A-Z]\d+\s*·\s*/, ''); text = text.slice(t[0].length); }
+    text = text.replace(/^\s*\*[^*\n]+\*\s*\n/, '');
+    const words = text.split(/\s+/).filter(Boolean).length;
+    return { title, html: mdBlocks(text.split('\n')), meta, minutes: Math.max(1, Math.round(words / 180)) };
   }
 
   /* ---------- Fortschritt ---------- */
@@ -213,7 +320,7 @@
     if (app.type === 'external') { window.open(app.url, '_blank', 'noopener'); return; }
     let w = state.windows.get(id);
     if (!w) {
-      w = { el: null, lesson: lesson || (app.lessons ? firstOpenLesson(app) : null), minimized: false, maximized: isSmall() };
+      w = { el: null, lesson: lesson || (app.lessons ? firstOpenLesson(app) : app.type === 'articles' ? lastArticle() : null), minimized: false, maximized: isSmall() };
       state.windows.set(id, w);
       w.el = buildWindow(app, w);
       $('#windows').append(w.el);
@@ -221,7 +328,8 @@
       if (lesson && lesson !== w.lesson) { w.lesson = lesson; renderWindowBody(app, w); }
       w.minimized = false; w.el.hidden = false;
     }
-    setLast(id, w.lesson);
+    if (app.lessons) setLast(id, w.lesson);
+    else if (app.type === 'articles') LS.set('article', w.lesson);
     focusWin(id);
     updateHash();
     renderTaskbar();
@@ -229,6 +337,11 @@
   function setLast(appId, lesson) {
     if (!lesson) return;
     state.last = { app: appId, lesson }; LS.set('last', state.last);
+  }
+  const articleIds = () => S.articles.groups.flatMap((g) => g.items);
+  function lastArticle() {
+    const a = LS.get('article', null);
+    return S.articles.files[a] ? a : articleIds()[0];
   }
   function firstOpenLesson(app) {
     return app.lessons.find((l) => !state.done.has(key(app.id, l))) || app.lessons[0];
@@ -314,6 +427,7 @@
   function renderWindowBody(app, w) {
     const body = $('.win-body', w.el);
     if (app.lessons) body.replaceChildren(...lessonView(app, w));
+    else if (app.type === 'articles') body.replaceChildren(...articleView(app, w));
     else if (app.type === 'glossary') body.replaceChildren(glossaryView());
     else if (app.type === 'links') body.replaceChildren(linksView());
     else if (app.type === 'trash') body.replaceChildren(trashView());
@@ -363,12 +477,11 @@
       out.push(block('task', T('blockTask'), ...t));
     }
     if (L.check) out.push(quiz(L.check, id));
-    if (L.wiki && L.wiki.length) out.push(block('more', T('blockMore'),
+    if (L.more && L.more.length) out.push(block('more', T('blockMore'),
       h('p', { class: 'hint' }, T('moreHint')),
-      h('ul', { class: 'wiki-list' }, L.wiki.map((k) => {
-        const wk = S.wiki[k];
-        return h('li', null, h('a', { href: S.wikiBase + encodeURI(wk.path), target: '_blank', rel: 'noopener', lang: 'de', title: T('externalOpen') }, wk.title));
-      }))));
+      h('ul', { class: 'more-list' }, L.more.map((k) => h('li', null,
+        h('a', { href: '#bibliothek--' + k, onclick: (e) => { e.preventDefault(); openApp('bibliothek', k); } },
+          C().apps.bibliothek.title + ': ' + C().articles[k]))))));
 
     // Fuß: gelesen + Navigation
     const idx = allLessons.findIndex((x) => x.app === app.id && x.lesson === id);
@@ -392,6 +505,60 @@
     const art = ww && $('.lesson', ww.el);
     if (art) { art.scrollTop = 0; art.focus({ preventScroll: true }); }
     updateHash();
+  }
+
+  /* ---------- Bibliothek ---------- */
+  const mdCache = new Map();   // 'uk/D1' -> Promise<string>
+  function loadArticle(lang, id) {
+    const k = lang + '/' + id;
+    if (!mdCache.has(k)) {
+      const p = fetch(S.articles.dir + lang + '/' + S.articles.files[id])
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then((t) => { p.done = parseArticle(t); return p.done; });
+      p.catch(() => mdCache.delete(k));
+      mdCache.set(k, p);
+    }
+    return mdCache.get(k);
+  }
+
+  function articleView(app, w) {
+    const id = w.lesson;
+    const nav = h('nav', { class: 'lesson-nav', 'aria-label': T('articlesNav') },
+      h('div', { class: 'nav-head' }, icon(app, 32), h('div', null, h('strong', null, C().apps[app.id].title), h('small', null, C().apps[app.id].desc))),
+      S.articles.groups.map((g) => [
+        h('div', { class: 'nav-group' }, C().articleGroups[g.id]),
+        h('ol', null, g.items.map((a) => h('li', null, h('button', { type: 'button', class: 'nav-item' + (a === id ? ' current' : ''),
+          'aria-current': a === id ? 'page' : null,
+          onclick: () => { w.lesson = a; LS.set('article', a); renderWindowBody(app, w); updateHash(); const art = $('.lesson', w.el); if (art) art.scrollTop = 0; } },
+          h('span', { class: 'nav-num', 'aria-hidden': 'true' }, a),
+          h('span', null, C().articles[a])))))
+      ]));
+    const article = h('article', { class: 'lesson md-article', tabindex: '-1', lang: state.lang });
+    const lang = state.lang;
+    const fill = (doc) => {
+      const all = articleIds(); const idx = all.indexOf(id);
+      const prev = all[idx - 1], next = all[idx + 1];
+      const go = (a) => { w.lesson = a; LS.set('article', a); renderWindowBody(app, w); updateHash(); const art = $('.lesson', w.el); if (art) { art.scrollTop = 0; art.focus({ preventScroll: true }); } };
+      article.replaceChildren(
+        h('header', { class: 'lesson-head' },
+          h('div', { class: 'eyebrow' }, C().apps[app.id].title + ' · ' + id + ' · ' + T('readTime', { n: doc.minutes })),
+          h('h1', null, doc.title || C().articles[id])),
+        h('p', { class: 'note' }, T('articleBonus')),
+        h('div', { class: 'md', html: doc.html }),
+        doc.meta ? h('details', { class: 'md-meta' }, h('summary', null, T('articleSources')), h('pre', { class: 'code', lang: 'de' }, h('code', null, doc.meta))) : null,
+        h('footer', { class: 'lesson-foot' }, h('span'),
+          h('div', { class: 'pager' },
+            prev ? h('button', { type: 'button', class: 'btn', onclick: () => go(prev) }, '← ' + T('prev')) : null,
+            next ? h('button', { type: 'button', class: 'btn', onclick: () => go(next) }, T('next') + ' →') : null)));
+    };
+    const p = loadArticle(lang, id);
+    if (p.done) fill(p.done);
+    else {
+      article.replaceChildren(h('p', { class: 'hint' }, T('articleLoading')));
+      p.then((doc) => { if (w.lesson === id && state.lang === lang && article.isConnected) fill(doc); })
+        .catch(() => { if (article.isConnected) article.replaceChildren(h('p', { class: 'note' }, T('articleError'))); });
+    }
+    return [nav, article];
   }
 
   function quiz(check, id) {
@@ -539,7 +706,8 @@
     const m = location.hash.replace(/^#/, '').split(/--|\//);
     if (m[0] && appById(m[0])) {
       const app = appById(m[0]);
-      openApp(m[0], app.lessons && app.lessons.includes(m[1]) ? m[1] : undefined);
+      const sub = (app.lessons && app.lessons.includes(m[1])) || (app.type === 'articles' && S.articles.files[m[1]]) ? m[1] : undefined;
+      openApp(m[0], sub);
       return true;
     }
     return false;

@@ -19,10 +19,10 @@ mit Tickets, Hardware-Rollout, CMDB und Skripten.
 | Bonus | KI, Sprachmodell, Coding Agent · Was ist ein Harness? · Skills, Loops und feste Regeln · Skripte mit dem LLM · Erweiterungen anlegen · Workflow personalisieren |
 | Gute Adressen | Fünf ausgewählte Links (Anbieter, Kurs, Leitfaden, News, Forum) |
 | Glossar | Alle 26 Fachbegriffe, im ukrainischen Modus mit dem deutschen Wort |
-| Lern-Wiki | Öffnet das [Lern-Wiki](https://github.com/ITDavid04/Lern-Wiki) |
+| Bibliothek | Bonus zum Vertiefen: neun ausführliche Artikel (A2, A5, A7, A8, D1 bis D5), Deutsch und Ukrainisch |
 
 Jede Lektion hat denselben Aufbau: Situation, Erklärung, Bild (und wo es hinkt),
-Merk dir diese Begriffe, Aufgabe, Kurz-Check, Weiterlesen im Lern-Wiki
+Merk dir diese Begriffe, Aufgabe, Kurz-Check, Weiterlesen in der Bibliothek
 (freiwillig). Fachbegriffe sind antippbar und zeigen eine kurze Erklärung.
 
 Der Lernfortschritt bleibt im Browser (localStorage). Es gibt keinen Server,
@@ -48,11 +48,13 @@ Direkte Links auf Lektionen gehen über den Hash, zum Beispiel
 ```text
 index.html            Gerüst: Desktop, Taskleiste, Startmenü
 css/app.css           Gestaltung (hell und dunkel)
-js/shared.js          Apps, Reihenfolge der Lektionen, Wiki-Pfade, Links
+js/shared.js          Apps, Reihenfolge der Lektionen, Artikel der Bibliothek, Links
 js/content-de.js      Alle deutschen Texte
 js/content-uk.js      Alle ukrainischen Texte, gleiche Struktur
 js/app.js             Fenster, Lektionen, Glossar, Sprachumschaltung
-tools/check-content.mjs  Prüft beide Sprachdateien
+artikel/de/*.md       Bibliothek: Artikel auf Deutsch
+artikel/uk/*.md       Bibliothek: dieselben Artikel auf Ukrainisch
+tools/check-content.mjs  Prüft beide Sprachdateien und die Artikel
 ```
 
 ## Inhalte ändern
@@ -68,8 +70,22 @@ node tools/check-content.mjs
 ```
 
 Das Skript meldet fehlende Übersetzungen, unbekannte Glossar- oder
-Wiki-Verweise, abweichende Antwortreihenfolgen im Kurz-Check, mehr als fünf
+Artikel-Verweise, fehlende oder unterschiedlich gegliederte Artikeldateien, abweichende Antwortreihenfolgen im Kurz-Check, mehr als fünf
 Links und Emojis.
+
+## Bibliothek
+
+Die Artikel in `artikel/` stammen aus der KI-Reihe des Lern-Wikis und sind
+hier als eigene Kopie eingebaut. Die App verlinkt nicht mehr ins Lern-Wiki.
+Herkunft und Abgleich stehen in [`artikel/README.md`](artikel/README.md).
+
+Die App lädt die Artikel per `fetch`. Sie muss deshalb über einen Webserver
+laufen (GitHub Pages oder `python3 -m http.server`), nicht als Datei per
+Doppelklick.
+
+Der YAML-Block am Ende jedes Artikels (Quellen, Prüfnotizen) bleibt in beiden
+Sprachfassungen auf Deutsch. Die App zeigt ihn eingeklappt unter „Quellen und
+Prüfnotizen“.
 
 ## Hinweise
 
