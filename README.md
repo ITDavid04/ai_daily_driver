@@ -1,0 +1,81 @@
+# KI-Werkstatt: LLMs und Agenten verstehen
+
+Eine kleine Lern-App für ausgebildete IT-Fachkräfte, die neu mit Sprachmodellen
+(LLMs) und Agenten arbeiten. Die Oberfläche sieht aus wie ein Desktop, jedes
+Thema ist eine App zum Anklicken. Alle Texte gibt es auf **Deutsch** und
+**Ukrainisch**, umschaltbar unten rechts in der Taskleiste.
+
+Szenario: die interne IT einer ausgedachten Firma (Brunnhof Logistik GmbH),
+mit Tickets, Hardware-Rollout, CMDB und Skripten.
+
+## Inhalt
+
+| App | Lektionen |
+|---|---|
+| Start hier | Was dich erwartet, wie die App aufgebaut ist, ehrlicher Hinweis zur steilen Lernkurve |
+| Grundlagen | Was ist ein Sprachmodell? · Tokens und Kontextfenster · Warum es manchmal falsch liegt · Vom Chat zum Agenten |
+| Das Ziel | Werkzeug statt Wissensmaschine · Es übernimmt deine Gewohnheiten · Die Verantwortung bleibt bei dir · Steuern und prüfen: Stichwort Review |
+| Übungen | Gute Anweisungen und das passende Werkzeug (mit Prompt-Prüfer) · Planen statt einfach anfangen · Erst Struktur, dann Arbeit |
+| Bonus | KI, Sprachmodell, Coding Agent · Was ist ein Harness? · Skills, Loops und feste Regeln · Skripte mit dem LLM · Erweiterungen anlegen · Workflow personalisieren |
+| Gute Adressen | Fünf ausgewählte Links (Anbieter, Kurs, Leitfaden, News, Forum) |
+| Glossar | Alle 26 Fachbegriffe, im ukrainischen Modus mit dem deutschen Wort |
+| Lern-Wiki | Öffnet das [Lern-Wiki](https://github.com/ITDavid04/Lern-Wiki) |
+
+Jede Lektion hat denselben Aufbau: Situation, Erklärung, Bild (und wo es hinkt),
+Merk dir diese Begriffe, Aufgabe, Kurz-Check, Weiterlesen im Lern-Wiki
+(freiwillig). Fachbegriffe sind antippbar und zeigen eine kurze Erklärung.
+
+Der Lernfortschritt bleibt im Browser (localStorage). Es gibt keinen Server,
+kein Tracking und keine Anmeldung.
+
+## Starten
+
+Statische Seite ohne Build-Schritt. Lokal:
+
+```bash
+python3 -m http.server 8000
+# dann http://localhost:8000 öffnen
+```
+
+Auf GitHub Pages: Settings → Pages → Source „Deploy from a branch“, Branch
+wählen, Ordner `/ (root)`.
+
+Direkte Links auf Lektionen gehen über den Hash, zum Beispiel
+`#grundlagen/halluzination` oder `#bonus/harness`.
+
+## Aufbau
+
+```text
+index.html            Gerüst: Desktop, Taskleiste, Startmenü
+css/app.css           Gestaltung (hell und dunkel)
+js/shared.js          Apps, Reihenfolge der Lektionen, Wiki-Pfade, Links
+js/content-de.js      Alle deutschen Texte
+js/content-uk.js      Alle ukrainischen Texte, gleiche Struktur
+js/app.js             Fenster, Lektionen, Glossar, Sprachumschaltung
+tools/check-content.mjs  Prüft beide Sprachdateien
+```
+
+## Inhalte ändern
+
+1. Text in `js/content-de.js` ändern, dieselbe Stelle in `js/content-uk.js`
+   anpassen.
+2. Fachbegriffe im Text so markieren: `[[token]]` oder `[[token|Tokens]]`. Der
+   Begriff muss im Glossar beider Sprachen stehen.
+3. Prüfen:
+
+```bash
+node tools/check-content.mjs
+```
+
+Das Skript meldet fehlende Übersetzungen, unbekannte Glossar- oder
+Wiki-Verweise, abweichende Antwortreihenfolgen im Kurz-Check, mehr als fünf
+Links und Emojis.
+
+## Hinweise
+
+* Die ukrainische Übersetzung sollte eine Muttersprachlerin oder ein
+  Muttersprachler gegenlesen, bevor die App weitergegeben wird.
+* Stand der Inhalte: Dezember 2026. Werkzeuge und Funktionen ändern sich
+  schnell, die Bonus-Lektionen sollten regelmäßig geprüft werden.
+* Die Optik ist an einen Windows-Desktop angelehnt, verwendet aber keine
+  Original-Grafiken oder Logos.

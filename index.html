@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KI-Werkstatt · LLMs und Agenten verstehen</title>
+<meta name="description" content="Lern-App für IT-Fachkräfte: Sprachmodelle und Agenten verstehen, steuern und prüfen. Auf Deutsch und Ukrainisch.">
+<meta name="theme-color" content="#dfe8f5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#desktop-icons">Zum Desktop springen</a>
+
+<main id="desktop" aria-label="Desktop">
+  <div id="desktop-icons" class="desk-grid"></div>
+  <aside id="sticky" class="sticky" aria-label="Notiz"></aside>
+  <div id="windows"></div>
+</main>
+
+<div id="start-menu" class="start-menu" hidden role="dialog" aria-label="Start"></div>
+<div id="term-pop" class="term-pop" hidden role="tooltip"></div>
+
+<footer id="taskbar" class="taskbar">
+  <div id="taskbar-apps" class="tb-center"></div>
+  <div class="tb-tray">
+    <button type="button" id="lang-btn" class="tb-lang"></button>
+    <div id="clock" class="tb-clock" aria-live="off"></div>
+  </div>
+</footer>
+
+<noscript><p class="noscript">Diese App braucht JavaScript. · Цей застосунок потребує JavaScript.</p></noscript>
+
+<script src="js/shared.js"></script>
+<script src="js/content-de.js"></script>
+<script src="js/content-uk.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
