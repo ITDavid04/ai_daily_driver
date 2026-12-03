@@ -34,7 +34,13 @@ window.CONTENT.de = {
     blockProof: 'Nachweis',
     blockCheck: 'Kurz-Check',
     blockMore: 'Weiterlesen, wenn du magst',
-    moreHint: 'Freiwillig. Die Artikel im Lern-Wiki sind auf Deutsch.',
+    moreHint: 'Freiwillig. Ausführliche Artikel aus der Bibliothek, zum Vertiefen.',
+    articlesNav: 'Artikel',
+    articleBonus: 'Bonus zum Vertiefen, kein Pflichtstoff. Die Artikel stammen aus einer Lernreihe für IT-Umschülerinnen und -Umschüler. Verweise auf andere Artikel dieser Reihe (zum Beispiel E1 oder A9) sind hier nicht enthalten, du kannst sie überspringen.',
+    articleLoading: 'Artikel wird geladen …',
+    articleError: 'Der Artikel konnte nicht geladen werden. Die App muss über einen Webserver laufen, lokal zum Beispiel mit: python3 -m http.server',
+    articleSources: 'Quellen und Prüfnotizen',
+    readTime: 'etwa {n} Min. Lesezeit',
     markDone: 'Als gelesen markieren',
     isDone: 'Gelesen',
     prev: 'Zurück',
@@ -70,8 +76,25 @@ window.CONTENT.de = {
     bonus:      { title: 'Bonus', desc: 'Harness, Skills, Skripte und mehr' },
     links:      { title: 'Gute Adressen', desc: 'Fünf Links, die sich lohnen' },
     glossar:    { title: 'Glossar', desc: 'Alle Fachbegriffe' },
-    wiki:       { title: 'Lern-Wiki', desc: 'Öffnet das Lern-Wiki' },
+    bibliothek: { title: 'Bibliothek', desc: 'Bonus: neun ausführliche Artikel zum Vertiefen' },
     papierkorb: { title: 'Papierkorb', desc: '' }
+  },
+
+  articleGroups: {
+    praxis:   'Praxis: mit KI arbeiten',
+    dahinter: 'Dahinter: wie Sprachmodelle funktionieren'
+  },
+
+  articles: {
+    A2: 'Kontext ist alles',
+    A5: 'Code mit KI',
+    A7: 'Wiederverwendbare Anweisungen',
+    A8: 'Qualitätskontrolle',
+    D1: 'Tokens und Kontextfenster',
+    D2: 'Embeddings',
+    D3: 'Transformer und Attention',
+    D4: 'Wahrscheinlichkeit statt Wissen',
+    D5: 'Training in drei Stufen'
   },
 
   trash: {
@@ -103,7 +126,7 @@ window.CONTENT.de = {
           '**Merk dir diese Begriffe:** die wichtigsten Wörter noch einmal kurz.',
           '**Deine Aufgabe:** etwas, das du selbst ausprobierst.',
           '**Kurz-Check:** eine Frage zum Festigen.',
-          '**Weiterlesen:** Links ins Lern-Wiki. Freiwillig.'
+          '**Weiterlesen:** ausführliche Artikel aus der **Bibliothek** auf dem Desktop. Freiwillig.'
         ] },
         'Fachbegriffe sind gestrichelt unterstrichen. Tipp sie an, dann siehst du eine kurze Erklärung. Alle Begriffe findest du auch im Glossar auf dem Desktop.',
         'Die Sprache wechselst du unten rechts in der Taskleiste: **DE** oder **УКР**. Im ukrainischen Modus siehst du bei jedem Fachbegriff auch das deutsche Wort. Das brauchst du im Team.',
@@ -114,8 +137,7 @@ window.CONTENT.de = {
       task: {
         intro: 'Tipp auf den gestrichelten Begriff [[llm]] und lies die Erklärung. Dann öffne auf dem Desktop die App **Grundlagen**.',
         steps: []
-      },
-      wiki: ['E1']
+      }
     },
 
     /* ---------------- GRUNDLAGEN ---------------- */
@@ -153,7 +175,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Ein Sprachmodell rechnet aus, welches Textstück wahrscheinlich passt. Es hat keine Liste mit geprüften Fakten.'
       },
-      wiki: ['E1', 'D4']
+      more: ['D4', 'D5']
     },
 
     tokens: {
@@ -195,7 +217,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Alles, was das Modell in diesem Moment sieht, liegt im Kontextfenster. Darum füllt es sich in langen Gesprächen.'
       },
-      wiki: ['D1', 'A2']
+      more: ['D1', 'D2', 'A2']
     },
 
     halluzination: {
@@ -244,7 +266,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Nachfragen kann helfen, ist aber keine Prüfung. Sicher bist du erst mit Doku oder Test.'
       },
-      wiki: ['E6', 'D8', 'A8']
+      more: ['D4', 'A8']
     },
 
     agent: {
@@ -287,7 +309,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Werkzeuge plus Schleife machen den Agenten. Das Modell kann dasselbe sein.'
       },
-      wiki: ['E8', 'RA1']
+      more: ['A5']
     },
 
     /* ---------------- ZIEL ---------------- */
@@ -325,7 +347,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Material, klare Arbeit, klares Format. Die anderen beiden fragen nur nach Wissen.'
       },
-      wiki: ['E2', 'A1']
+      more: ['D4', 'A2']
     },
 
     gewohnheiten: {
@@ -367,7 +389,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: '„Merk dir das“ startet bei manchen Werkzeugen die Gedächtnis-Funktion. Das Modell selbst ändert sich dabei nicht.'
       },
-      wiki: ['A7', 'A2', 'E7']
+      more: ['A7', 'A2']
     },
 
     verantwortung: {
@@ -411,7 +433,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Die Entscheidung bleibt bei dir. Wer ein Skript ausführt, muss wissen, was es tut.'
       },
-      wiki: ['A8', 'E7', 'LF43B']
+      more: ['A8']
     },
 
     review: {
@@ -463,7 +485,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Ein gutes Erfolgskriterium kann man prüfen. Bei den anderen beiden weiß niemand, wann es fertig ist.'
       },
-      wiki: ['E4', 'A8', 'A5']
+      more: ['A8', 'A5']
     },
 
     /* ---------------- ÜBUNGEN ---------------- */
@@ -521,7 +543,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Die KI muss sonst raten: welcher Drucker, für wen, mit welchen Rechten. Sie rät flüssig, aber oft daneben.'
       },
-      wiki: ['E4', 'A1', 'A7']
+      more: ['A2', 'A7']
     },
 
     planung: {
@@ -565,7 +587,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Ein Test im Kleinen ist billig. Ein Fehler, der 25-mal passiert, ist teuer.'
       },
-      wiki: ['A8', 'LF62', 'LF63']
+      more: ['A8']
     },
 
     struktur: {
@@ -611,7 +633,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Git ist dein Rückwärtsgang. Ohne Repo siehst du nicht, was der Agent geändert hat.'
       },
-      wiki: ['GIT3', 'A5', 'RA3']
+      more: ['A5']
     },
 
     /* ---------------- BONUS ---------------- */
@@ -653,7 +675,7 @@ window.CONTENT.de = {
         correct: 0,
         explain: 'KI ist der Oberbegriff. Ein Coding Agent ist eine spezielle Anwendung mit einem Sprachmodell im Inneren.'
       },
-      wiki: ['E1', 'E2', 'D6']
+      more: ['D5', 'D3']
     },
 
     harness: {
@@ -698,7 +720,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Ein bisschen Zufall ist immer dabei. Der große Unterschied kommt aber vom Harness.'
       },
-      wiki: ['P2', 'RA3']
+      more: ['D1', 'A7']
     },
 
     'skills-loops': {
@@ -746,7 +768,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Am Anfang kennt der Agent nur Name und Beschreibung. Darum ist eine gute Beschreibung so wichtig.'
       },
-      wiki: ['A7']
+      more: ['A7']
     },
 
     skripte: {
@@ -791,7 +813,7 @@ window.CONTENT.de = {
         correct: 0,
         explain: '-WhatIf ist ein Probelauf. Gerade bei Skripten von der KI ist das der erste Test.'
       },
-      wiki: ['A5', 'SH2']
+      more: ['A5']
     },
 
     erweiterungen: {
@@ -840,7 +862,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Gute Anweisungen helfen, aber sie können umgangen werden. Fehlende Rechte nicht.'
       },
-      wiki: ['LF43B', 'P2']
+      more: ['A7']
     },
 
     workflow: {
@@ -887,7 +909,7 @@ window.CONTENT.de = {
         correct: 1,
         explain: 'Klein anfangen, beobachten, ausbauen. Große Umbauten lohnen sich erst, wenn du weißt, was du brauchst.'
       },
-      wiki: ['A7', 'A2']
+      more: ['A7', 'A2']
     }
   },
 

@@ -1,7 +1,8 @@
 // Prüft die Inhalte: gleiche Struktur in DE und UK, alle Glossar-,
-// Wiki- und Link-Verweise vorhanden, Kurz-Checks gültig.
+// Artikel- und Link-Verweise vorhanden, Kurz-Checks gültig, Artikel der
+// Bibliothek in beiden Sprachen vorhanden und gleich gegliedert.
 // Aufruf: node tools/check-content.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = { window: {} };
@@ -47,7 +48,8 @@ for (const lang of langs) {
       if (t(b) !== t(d)) err(`[${lang}] ${id}: Absatz ${i} hat anderen Typ (${t(b)} / ${t(d)})`);
     });
     for (const r of L.remember || []) if (!glossary[r]) err(`[${lang}] ${id}: Merk-Begriff unbekannt: ${r}`);
-    for (const w of L.wiki || []) if (!SHARED.wiki[w]) err(`[${lang}] ${id}: Wiki-Schlüssel unbekannt: ${w}`);
+    if (L.wiki) err(`[${lang}] ${id}: veralteter Schlüssel wiki, bitte more verwenden`);
+    for (const w of L.more || []) if (!SHARED.articles.files[w]) err(`[${lang}] ${id}: Artikel unbekannt: ${w}`);
     if (L.check) {
       if (L.check.options.length !== D.check.options.length) err(`[${lang}] ${id}: Anzahl Antworten weicht ab`);
       if (L.check.correct !== D.check.correct) err(`[${lang}] ${id}: richtige Antwort weicht ab`);
@@ -65,6 +67,40 @@ for (const lang of langs) {
   }
 }
 
+// Bibliothek: Titel, Dateien und Gliederung in beiden Sprachen
+const articleIds = SHARED.articles.groups.flatMap((g) => g.items);
+for (const a of articleIds) if (!SHARED.articles.files[a]) err(`Artikel ohne Datei: ${a}`);
+const shape = (md) => {
+  const body = md.replace(/\n```ya?ml\n[\s\S]*?\n```\s*$/, '');
+  const count = (re) => (body.match(re) || []).length;
+  return {
+    'Überschriften': count(/^#{1,6} /gm),
+    'Codeblöcke': count(/^ *(?:> *)?```/gm) / 2,
+    'Tabellenzeilen': count(/^ *(?:> *)?\|/gm),
+    'Zitatzeilen': count(/^ *>/gm),
+    'YAML-Block': /\n```ya?ml\n/.test(md) ? 1 : 0
+  };
+};
+const shapes = {};
+for (const lang of langs) {
+  for (const g of SHARED.articles.groups) if (!CONTENT[lang].articleGroups || !CONTENT[lang].articleGroups[g.id]) err(`[${lang}] Gruppentitel fehlt: ${g.id}`);
+  for (const a of articleIds) {
+    if (!CONTENT[lang].articles || !CONTENT[lang].articles[a]) err(`[${lang}] Artikeltitel fehlt: ${a}`);
+    const f = new URL('../' + SHARED.articles.dir + lang + '/' + SHARED.articles.files[a], import.meta.url);
+    if (!existsSync(f)) { err(`[${lang}] Artikeldatei fehlt: ${SHARED.articles.files[a]}`); continue; }
+    const md = readFileSync(f, 'utf8');
+    if (/\p{Extended_Pictographic}/u.test(md)) err(`[${lang}] ${a}: Emoji im Artikel`);
+    (shapes[a] = shapes[a] || {})[lang] = shape(md);
+  }
+}
+for (const [a, s] of Object.entries(shapes)) {
+  if (!s.de) continue;
+  for (const lang of langs) {
+    if (lang === 'de' || !s[lang]) continue;
+    for (const k of Object.keys(s.de)) if (s.de[k] !== s[lang][k]) err(`[${lang}] ${a}: ${k} ${s[lang][k]} statt ${s.de[k]} wie in DE`);
+  }
+}
+
 // Wird jeder Glossarbegriff irgendwo benutzt?
 const used = new Set();
 for (const id of lessonIds) {
@@ -79,4 +115,4 @@ if (errors.length) {
   console.error(`\n${errors.length} Fehler`);
   process.exit(1);
 }
-console.log(`OK: ${lessonIds.length} Lektionen, ${Object.keys(CONTENT.de.glossary).length} Begriffe, ${SHARED.links.length} Links, Sprachen: ${langs.join(', ')}`);
+console.log(`OK: ${lessonIds.length} Lektionen, ${articleIds.length} Artikel, ${Object.keys(CONTENT.de.glossary).length} Begriffe, ${SHARED.links.length} Links, Sprachen: ${langs.join(', ')}`);
