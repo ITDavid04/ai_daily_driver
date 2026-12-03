@@ -1,103 +1,96 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-  <!-- Eigener Hintergrund im klassischen Desktop-Stil: Lichtschweife und ein winkender Pinguin.
-       Selbst gezeichnet, frei für dieses Projekt. -->
+  <!-- Eigener Hintergrund im klassischen Desktop-Stil: Lichtschweife und in der Mitte
+       eine wehende Fahne mit einem Kaiserpinguin im Profil. Selbst gezeichnet. -->
   <defs>
-    <radialGradient id="sky" cx="62%" cy="48%" r="75%">
-      <stop offset="0" stop-color="#6cc0ff"/>
-      <stop offset=".45" stop-color="#2a7fdc"/>
-      <stop offset="1" stop-color="#0a3a8c"/>
+    <radialGradient id="sky" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#5fb2f6"/>
+      <stop offset=".45" stop-color="#2373d0"/>
+      <stop offset="1" stop-color="#0a347f"/>
     </radialGradient>
     <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".55" stop-color="#fff" stop-opacity=".5"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".45"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="streakCyan" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7ff3ff" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#7ff3ff" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#7ff3ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#8ef0ff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#8ef0ff" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#8ef0ff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="streakGreen" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9dff8a" stop-opacity="0"/>
-      <stop offset=".45" stop-color="#9dff8a" stop-opacity=".35"/>
-      <stop offset="1" stop-color="#9dff8a" stop-opacity="0"/>
+      <stop offset="0" stop-color="#a5ff8f" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#a5ff8f" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#a5ff8f" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
-      <stop offset=".45" stop-color="#bfe6ff" stop-opacity=".25"/>
-      <stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="warm" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffb35c" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="body" cx="35%" cy="25%" r="85%">
-      <stop offset="0" stop-color="#4a5d7c"/>
-      <stop offset=".35" stop-color="#1c2638"/>
-      <stop offset="1" stop-color="#070b14"/>
-    </radialGradient>
-    <linearGradient id="belly" x1="0" y1="0" x2=".3" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".6" stop-color="#eef4fb"/>
-      <stop offset="1" stop-color="#c7d7ea"/>
-    </linearGradient>
-    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd36b"/>
-      <stop offset="1" stop-color="#f07a12"/>
-    </linearGradient>
-    <radialGradient id="cheek" cx="50%" cy="40%" r="60%">
-      <stop offset="0" stop-color="#ffd25e"/>
-      <stop offset=".7" stop-color="#ff9a2e" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".4" stop-color="#cdeaff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#cdeaff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fbff"/>
+      <stop offset=".55" stop-color="#d6e7fa"/>
+      <stop offset="1" stop-color="#9fc1e8"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a2a66" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#0a2a66" stop-opacity=".14"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#0a2a66" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26354f"/>
+      <stop offset=".6" stop-color="#0e182b"/>
+      <stop offset="1" stop-color="#060b16"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset=".25" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe8f3"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd76a"/>
+      <stop offset="1" stop-color="#f29a1f"/>
+    </linearGradient>
+    <clipPath id="flagClip">
+      <path d="M680 342 C 735 318 785 344 830 338 C 868 333 892 316 918 318 C 924 398 927 480 928 560 C 892 559 862 578 822 582 C 780 587 730 563 690 578 C 687 498 683 420 680 342 Z"/>
+    </clipPath>
     <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
   </defs>
 
   <rect width="1600" height="1000" fill="url(#sky)"/>
-  <ellipse cx="1180" cy="760" rx="520" ry="300" fill="url(#warm)"/>
 
-  <!-- Lichtschweife -->
+  <!-- Lichtschweife, die hinter der Fahne durchlaufen -->
   <g filter="url(#soft)">
-    <path d="M-100 930 C 300 720 700 760 1000 540 C 1250 360 1450 300 1700 130 L 1700 200 C 1450 370 1260 430 1010 610 C 720 830 320 800 -100 990 Z" fill="url(#streak)"/>
-    <path d="M-100 820 C 320 640 680 700 990 470 C 1230 300 1460 220 1700 60 L 1700 95 C 1470 255 1240 335 1000 505 C 690 730 330 670 -100 850 Z" fill="url(#streakCyan)"/>
-    <path d="M-100 1010 C 360 820 760 860 1050 660 C 1290 500 1480 470 1700 330 L 1700 380 C 1490 520 1300 550 1060 710 C 770 905 370 870 -100 1060 Z" fill="url(#streakGreen)"/>
-    <path d="M200 1000 C 520 860 860 880 1120 720 C 1340 590 1500 560 1700 470 L 1700 490 C 1500 585 1345 615 1125 745 C 865 900 525 885 200 1020 Z" fill="url(#streak)" opacity=".7"/>
+    <path d="M-100 900 C 260 720 560 700 800 520 C 1060 330 1380 250 1700 110 L 1700 180 C 1380 320 1070 400 810 590 C 570 770 270 790 -100 960 Z" fill="url(#streak)"/>
+    <path d="M-100 790 C 280 620 560 640 790 450 C 1040 250 1380 170 1700 40 L 1700 75 C 1385 205 1045 285 800 485 C 570 675 290 655 -100 820 Z" fill="url(#streakCyan)"/>
+    <path d="M-100 1000 C 320 820 640 800 860 640 C 1100 470 1420 430 1700 320 L 1700 370 C 1420 480 1110 520 870 690 C 650 850 330 870 -100 1050 Z" fill="url(#streakGreen)"/>
+    <path d="M150 1000 C 460 860 760 850 980 700 C 1200 560 1440 530 1700 450 L 1700 470 C 1440 555 1205 585 985 725 C 765 875 465 885 150 1020 Z" fill="url(#streak)" opacity=".6"/>
   </g>
 
-  <circle cx="1000" cy="480" r="430" fill="url(#glow)"/>
+  <circle cx="805" cy="450" r="330" fill="url(#glow)"/>
+  <path d="M690 600 C 740 590 790 610 830 606 C 870 602 900 588 930 588" fill="none" stroke="#021233" stroke-opacity=".35" stroke-width="18" filter="url(#blur)"/>
 
-  <!-- Pinguin -->
-  <g transform="translate(1000 500)">
-    <ellipse cx="0" cy="250" rx="175" ry="24" fill="#021233" opacity=".35" filter="url(#blur)"/>
-    <!-- Füße -->
-    <ellipse cx="-58" cy="226" rx="48" ry="17" fill="url(#orange)"/>
-    <ellipse cx="58" cy="226" rx="48" ry="17" fill="url(#orange)"/>
-    <!-- Flügel: links winkend, rechts unten -->
-    <path d="M-112 -38 C -165 -85 -205 -150 -212 -188 C -214 -205 -198 -206 -186 -192 C -150 -150 -120 -95 -96 -10 Z" fill="url(#body)"/>
-    <path d="M114 -30 C 160 15 188 95 180 142 C 176 158 162 156 154 140 C 138 100 120 60 104 30 Z" fill="url(#body)"/>
-    <!-- Körper -->
-    <path d="M0 -215 C 85 -215 120 -150 126 -80 C 136 0 150 90 136 150 C 121 205 70 228 0 228 C -70 228 -121 205 -136 150 C -150 90 -136 0 -126 -80 C -120 -150 -85 -215 0 -215 Z" fill="url(#body)"/>
-    <!-- Bauch -->
-    <path d="M0 -112 C 58 -112 92 -62 96 8 C 101 88 96 150 76 186 C 56 212 26 220 0 220 C -26 220 -56 212 -76 186 C -96 150 -101 88 -96 8 C -92 -62 -58 -112 0 -112 Z" fill="url(#belly)"/>
-    <!-- Wangen (wie beim Kaiserpinguin) -->
-    <ellipse cx="-96" cy="-82" rx="20" ry="36" transform="rotate(18 -96 -82)" fill="url(#cheek)"/>
-    <ellipse cx="96" cy="-82" rx="20" ry="36" transform="rotate(-18 96 -82)" fill="url(#cheek)"/>
-    <!-- Augen -->
-    <ellipse cx="-38" cy="-142" rx="22" ry="27" fill="#fff"/>
-    <ellipse cx="38" cy="-142" rx="22" ry="27" fill="#fff"/>
-    <circle cx="-31" cy="-140" r="11.5" fill="#0b1220"/>
-    <circle cx="45" cy="-140" r="11.5" fill="#0b1220"/>
-    <circle cx="-27" cy="-145" r="4" fill="#fff"/>
-    <circle cx="49" cy="-145" r="4" fill="#fff"/>
-    <!-- Schnabel -->
-    <path d="M-30 -104 C -20 -124 20 -124 30 -104 C 18 -86 -18 -86 -30 -104 Z" fill="url(#orange)"/>
-    <path d="M-26 -103 C -10 -98 10 -98 26 -103" fill="none" stroke="#b8520a" stroke-width="2.5" stroke-linecap="round"/>
-    <!-- Glanzlicht -->
-    <path d="M-86 -168 C -64 -206 -12 -214 30 -206 C -12 -194 -52 -178 -74 -146 Z" fill="url(#gloss)"/>
+  <!-- Wehende Fahne -->
+  <g clip-path="url(#flagClip)">
+    <rect x="670" y="300" width="270" height="300" fill="url(#flag)"/>
+    <rect x="670" y="300" width="270" height="300" fill="url(#fold)"/>
+    <!-- Pinguin im Profil, leicht mit der Fahne geneigt -->
+    <g transform="translate(806 456) skewY(-6) scale(.74) translate(-102 -165)">
+      <path d="M158 50 C 145 45 128 40 118 36 C 100 26 80 30 72 48 C 66 62 68 80 66 96 C 56 130 46 170 46 210 C 46 245 54 272 66 288 L 58 300 L 82 296 C 96 300 112 300 124 294 C 140 270 146 230 144 190 C 142 150 132 112 118 86 C 116 76 120 66 128 60 C 138 56 150 54 158 50 Z" fill="url(#body)"/>
+      <path d="M118 88 C 132 115 140 150 141 190 C 142 228 136 262 122 288 C 112 292 100 292 92 288 C 98 250 100 215 100 180 C 100 140 104 110 118 88 Z" fill="url(#belly)"/>
+      <path d="M110 68 C 120 72 126 86 121 102 C 113 96 106 84 110 68 Z" fill="url(#gold)"/>
+      <path d="M127 60 C 137 57 147 55 157 50.5 C 148 57 138 61.5 127 62.5 Z" fill="#f29a1f"/>
+      <path d="M74 118 C 84 150 90 186 87 228 C 80 206 72 172 69 140 Z" fill="#33476a"/>
+      <circle cx="101" cy="47" r="3" fill="#fff" opacity=".85"/>
+    </g>
+    <!-- Glanz oben, folgt der Welle -->
+    <path d="M680 342 C 735 318 785 344 830 338 C 868 333 892 316 918 318 L 920 400 C 880 396 860 420 820 424 C 770 430 730 404 683 420 Z" fill="url(#gloss)" opacity=".6"/>
   </g>
+  <path d="M680 342 C 735 318 785 344 830 338 C 868 333 892 316 918 318 C 924 398 927 480 928 560 C 892 559 862 578 822 582 C 780 587 730 563 690 578 C 687 498 683 420 680 342 Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
 </svg>

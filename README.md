@@ -3,7 +3,7 @@
 Eine kleine Lern-App für ausgebildete IT-Fachkräfte, die neu mit Sprachmodellen
 (LLMs) und Agenten arbeiten. Die Oberfläche sieht aus wie ein Desktop, jedes
 Thema ist eine App zum Anklicken. Alle Texte gibt es auf **Deutsch** und
-**Ukrainisch**, umschaltbar unten rechts in der Taskleiste.
+**Ukrainisch**, umschaltbar in den Einstellungen (Startknopf unten links).
 
 Szenario: die interne IT einer ausgedachten Firma (Brunnhof Logistik GmbH),
 mit Tickets, Hardware-Rollout, CMDB und Skripten.
@@ -20,7 +20,8 @@ mit Tickets, Hardware-Rollout, CMDB und Skripten.
 | Gute Adressen | Fünf ausgewählte Links (Anbieter, Kurs, Leitfaden, News, Forum) |
 | Glossar | Alle 26 Fachbegriffe, im ukrainischen Modus mit dem deutschen Wort |
 | Bibliothek | Bonus zum Vertiefen: neun ausführliche Artikel (A2, A5, A7, A8, D1 bis D5), Deutsch und Ukrainisch |
-| Notizen | Unten links in der Taskleiste: eigene Notizen anlegen, durchsuchen, löschen und als .txt sichern |
+| Notizen | Über den Startknopf unten links: eigene Notizen anlegen, durchsuchen, löschen und als .txt sichern |
+| Einstellungen | Über den Startknopf unten links: Sprache, Darstellung (automatisch, hell, dunkel), Fortschritt zurücksetzen, alle Notizen sichern |
 
 Jede Lektion hat denselben Aufbau: Situation, Erklärung, Bild (und wo es hinkt),
 Merk dir diese Begriffe, Aufgabe, Kurz-Check, Weiterlesen in der Bibliothek

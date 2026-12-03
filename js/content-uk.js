@@ -87,6 +87,19 @@ window.CONTENT.uk = {
     clockOpen: 'Годинник і календар',
     prevMonth: 'Попередній місяць',
     nextMonth: 'Наступний місяць',
+    settingsSub: 'Мова, вигляд, прогрес',
+    settingsLang: 'Мова',
+    settingsTheme: 'Вигляд',
+    themeAuto: 'Автоматично',
+    themeLight: 'Світлий',
+    themeDark: 'Темний',
+    themeHint: '«Автоматично» означає: як у налаштуваннях твоєї системи.',
+    settingsProgress: 'Прогрес навчання',
+    notesExportAll: 'Зберегти всі нотатки як .txt',
+    notesOpen: 'Відкрити нотатки',
+    notesFile: 'notatky',
+    settingsAbout: 'Про застосунок',
+    aboutText: 'Станом на {stand}. Прогрес, нотатки й налаштування зберігаються лише в цьому браузері. Немає облікового запису й жодного відстеження.',
     clock: 'uk-UA'
   },
 
@@ -100,7 +113,8 @@ window.CONTENT.uk = {
     glossar:    { title: 'Глосарій', desc: 'Усі терміни' },
     bibliothek: { title: 'Бібліотека', desc: 'Бонус: дев’ять докладних статей, щоб заглибитися' },
     papierkorb: { title: 'Кошик', desc: '' },
-    notizen:    { title: 'Нотатки', desc: 'Твої власні нотатки, лише в цьому браузері' }
+    notizen:    { title: 'Нотатки', desc: 'Твої власні нотатки, лише в цьому браузері' },
+    einstellungen: { title: 'Налаштування', desc: 'Мова, вигляд та інше' }
   },
 
   articleGroups: {
