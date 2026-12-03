@@ -17,6 +17,8 @@ window.CONTENT.de = {
     lessonsDone: '{done} von {total} Lektionen gelesen',
     resetProgress: 'Fortschritt zurücksetzen',
     resetConfirm: 'Fortschritt wirklich löschen?',
+    yes: 'Ja, löschen',
+    no: 'Abbrechen',
     langButton: 'Sprache wechseln',
     close: 'Schließen',
     minimize: 'Minimieren',

@@ -41,7 +41,7 @@ Auf GitHub Pages: Settings → Pages → Source „Deploy from a branch“, Bran
 wählen, Ordner `/ (root)`.
 
 Direkte Links auf Lektionen gehen über den Hash, zum Beispiel
-`#grundlagen/halluzination` oder `#bonus/harness`.
+`#grundlagen--halluzination` oder `#bonus--harness`.
 
 ## Aufbau
 

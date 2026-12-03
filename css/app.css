@@ -2,6 +2,7 @@
    keine Original-Grafiken). Farben pro App, Blockfarben pro Lernschritt. */
 
 :root {
+  color-scheme: light dark;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif;
   --mono: "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
@@ -30,8 +31,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --text: #eceef3;
+  :root:not([data-theme=light]) { --text: #eceef3;
     --text-2: #a7adb9;
     --surface: rgba(32, 34, 40, .93);
     --surface-solid: #202228;
@@ -48,8 +48,7 @@
     --remember: #1e2a44; --remember-b: #60a5fa;
     --task: #1d3326;     --task-b: #4ade80;
     --check: #2d2445;    --check-b: #a78bfa;
-    --more: #2a2d34;     --more-b: #94a3b8;
-  }
+    --more: #2a2d34;     --more-b: #94a3b8; }
 }
 
 * { box-sizing: border-box; }
@@ -69,13 +68,11 @@ body {
   background-attachment: fixed;
 }
 @media (prefers-color-scheme: dark) {
-  body {
-    background:
+  :root:not([data-theme=light]) body { background:
       radial-gradient(1100px 700px at 72% 38%, rgba(37, 99, 235, .45), transparent 60%),
       radial-gradient(900px 650px at 30% 70%, rgba(109, 40, 217, .40), transparent 62%),
       radial-gradient(800px 600px at 90% 90%, rgba(194, 65, 12, .25), transparent 60%),
-      linear-gradient(160deg, #0d1424, #151129 55%, #1d1512);
-  }
+      linear-gradient(160deg, #0d1424, #151129 55%, #1d1512); }
 }
 
 button { font: inherit; color: inherit; }
@@ -100,8 +97,8 @@ a { color: var(--accent); }
 .desk-icon:active { transform: scale(.97); }
 .desk-label { font-size: 12.5px; line-height: 1.25; text-align: center; color: #111; text-shadow: 0 1px 2px rgba(255, 255, 255, .7); }
 @media (prefers-color-scheme: dark) {
-  .desk-icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
-  .desk-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+  :root:not([data-theme=light]) .desk-icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
+  :root:not([data-theme=light]) .desk-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
 }
 
 .app-icon {
@@ -194,6 +191,8 @@ a { color: var(--accent); }
 }
 .sm-progress { flex: 1; }
 .sm-progress small { color: var(--text-2); }
+.sm-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
+a.desk-icon, a.sm-app { text-decoration: none; color: inherit; }
 .link-btn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 4px 0; font-size: 13.5px; }
 .link-btn:hover { text-decoration: underline; }
 @media (max-width: 520px) { .sm-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -286,7 +285,9 @@ a { color: var(--accent); }
 .task { --bg: var(--task); --bb: var(--task-b); }
 .check { --bg: var(--check); --bb: var(--check-b); }
 .more { --bg: var(--more); --bb: var(--more-b); }
-@media (prefers-color-scheme: dark) { .image .blk-label, .image .limp strong { color: #fbbf24; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .image .blk-label, :root:not([data-theme=light]) .image .limp strong { color: #fbbf24; }
+}
 
 .note { padding: 10px 12px; border-radius: 6px; background: rgba(127, 127, 127, .10); font-size: 14px; }
 code { white-space: nowrap; font-family: var(--mono); font-size: .9em; padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, .14); }
@@ -356,7 +357,9 @@ th { font-weight: 600; background: rgba(127, 127, 127, .08); }
 .pc-item input { margin-top: 4px; accent-color: var(--pc-b); width: 16px; height: 16px; }
 .pc-score { font-weight: 600; font-size: 14px; }
 .pc-score.full { color: #15803d; }
-@media (prefers-color-scheme: dark) { .pc-score.full { color: #4ade80; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .pc-score.full { color: #4ade80; }
+}
 
 /* Weiterlesen */
 .hint { color: var(--text-2); font-size: 14px; }
@@ -408,3 +411,34 @@ th { font-weight: 600; background: rgba(127, 127, 127, .08); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Dunkelmodus, wenn der Viewer ihn ausdrücklich setzt (data-theme) */
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=dark] { --text: #eceef3;
+    --text-2: #a7adb9;
+    --surface: rgba(32, 34, 40, .93);
+    --surface-solid: #202228;
+    --surface-2: #2a2d35;
+    --line: rgba(255, 255, 255, .10);
+    --shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+    --accent: #6aa6ff;
+    --focus: #8ab8ff;
+    --taskbar: rgba(28, 30, 36, .85);
+    --scene: #2a2f3a;    --scene-b: #64748b;
+    --explain: #262930;  --explain-b: #3f4654;
+    --image: #3a3020;    --image-b: #f59e0b;
+    --pc: #1f2c42;       --pc-b: #60a5fa;
+    --remember: #1e2a44; --remember-b: #60a5fa;
+    --task: #1d3326;     --task-b: #4ade80;
+    --check: #2d2445;    --check-b: #a78bfa;
+    --more: #2a2d34;     --more-b: #94a3b8; }
+:root[data-theme=dark] body { background:
+      radial-gradient(1100px 700px at 72% 38%, rgba(37, 99, 235, .45), transparent 60%),
+      radial-gradient(900px 650px at 30% 70%, rgba(109, 40, 217, .40), transparent 62%),
+      radial-gradient(800px 600px at 90% 90%, rgba(194, 65, 12, .25), transparent 60%),
+      linear-gradient(160deg, #0d1424, #151129 55%, #1d1512); }
+:root[data-theme=dark] .desk-icon:hover { background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .16); }
+:root[data-theme=dark] .desk-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+:root[data-theme=dark] .image .blk-label, :root[data-theme=dark] .image .limp strong { color: #fbbf24; }
+:root[data-theme=dark] .pc-score.full { color: #4ade80; }

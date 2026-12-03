@@ -110,6 +110,8 @@
     const grid = $('#desktop-icons');
     grid.replaceChildren(...S.apps.map((app) => {
       const a = C().apps[app.id];
+      if (app.type === 'external') return h('a', { class: 'desk-icon', 'data-app': app.id, href: app.url, target: '_blank', rel: 'noopener', title: a.desc || a.title },
+        icon(app, 48), h('span', { class: 'desk-label' }, a.title));
       return h('button', { type: 'button', class: 'desk-icon', 'data-app': app.id, title: a.desc || a.title,
         onclick: () => openApp(app.id) }, icon(app, 48), h('span', { class: 'desk-label' }, a.title));
     }));
@@ -169,8 +171,9 @@
     m.replaceChildren(
       h('div', { class: 'sm-head' }, h('strong', null, T('appTitle')), h('span', null, T('appSubtitle'))),
       h('div', { class: 'sm-section' }, T('pinned')),
-      h('div', { class: 'sm-grid' }, S.apps.filter((a) => a.id !== 'papierkorb').map((app) =>
-        h('button', { type: 'button', class: 'sm-app', onclick: () => { closeStart(); openApp(app.id); } }, icon(app, 36), h('span', null, C().apps[app.id].title)))),
+      h('div', { class: 'sm-grid' }, S.apps.filter((a) => a.id !== 'papierkorb').map((app) => app.type === 'external'
+        ? h('a', { class: 'sm-app', href: app.url, target: '_blank', rel: 'noopener', onclick: closeStart }, icon(app, 36), h('span', null, C().apps[app.id].title))
+        : h('button', { type: 'button', class: 'sm-app', onclick: () => { closeStart(); openApp(app.id); } }, icon(app, 36), h('span', null, C().apps[app.id].title)))),
       h('div', { class: 'sm-section' }, T('continue')),
       target
         ? h('button', { type: 'button', class: 'sm-continue', onclick: () => { closeStart(); openApp(target.app, target.lesson); } },
@@ -181,9 +184,15 @@
         h('div', { class: 'sm-progress' },
           h('div', { class: 'bar' }, h('span', { style: `width:${Math.round(progressRatio() * 100)}%` })),
           h('small', null, progressText())),
-        h('button', { type: 'button', class: 'link-btn', onclick: () => {
-          if (confirm(T('resetConfirm'))) { state.done.clear(); saveDone(); state.last = null; LS.set('last', null); rerenderAll(); }
-        } }, T('resetProgress')))
+        state.askReset
+          ? h('div', { class: 'sm-confirm', role: 'group', 'aria-label': T('resetConfirm') },
+            h('span', null, T('resetConfirm')),
+            h('button', { type: 'button', class: 'btn primary', onclick: (e) => {
+              e.stopPropagation(); state.askReset = false;
+              state.done.clear(); saveDone(); state.last = null; LS.set('last', null); rerenderAll();
+            } }, T('yes')),
+            h('button', { type: 'button', class: 'btn', onclick: (e) => { e.stopPropagation(); state.askReset = false; renderStart(); } }, T('no')))
+          : h('button', { type: 'button', class: 'link-btn', onclick: (e) => { e.stopPropagation(); state.askReset = true; renderStart(); } }, T('resetProgress')))
     );
   }
   function toggleStart(e) {
@@ -192,7 +201,7 @@
     if (m.hidden) { renderStart(); m.hidden = false; $('#start-btn').setAttribute('aria-expanded', 'true'); const f = $('.sm-app', m); if (f) f.focus(); }
     else closeStart();
   }
-  function closeStart() { const m = $('#start-menu'); if (!m.hidden) { m.hidden = true; const b = $('#start-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); } } }
+  function closeStart() { state.askReset = false; const m = $('#start-menu'); if (!m.hidden) { m.hidden = true; const b = $('#start-btn'); if (b) { b.setAttribute('aria-expanded', 'false'); } } }
 
   /* ---------- Fenster ---------- */
   const isSmall = () => window.matchMedia('(max-width: 760px)').matches;
@@ -523,11 +532,11 @@
   function updateHash() {
     let top = null, z = -1;
     for (const [id, w] of state.windows) if (!w.minimized && +w.el.style.zIndex > z) { z = +w.el.style.zIndex; top = [id, w]; }
-    const hash = top ? '#' + top[0] + (top[1].lesson ? '/' + top[1].lesson : '') : '';
-    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+    const hash = top ? '#' + top[0] + (top[1].lesson ? '--' + top[1].lesson : '') : '';
+    if (location.hash !== hash) { try { history.replaceState(null, '', hash || location.pathname + location.search); } catch (e) { /* eingebettet */ } }
   }
   function openFromHash() {
-    const m = location.hash.replace(/^#/, '').split('/');
+    const m = location.hash.replace(/^#/, '').split(/--|\//);
     if (m[0] && appById(m[0])) {
       const app = appById(m[0]);
       openApp(m[0], app.lessons && app.lessons.includes(m[1]) ? m[1] : undefined);

@@ -15,6 +15,8 @@ window.CONTENT.uk = {
     lessonsDone: 'Прочитано {done} з {total} уроків',
     resetProgress: 'Скинути прогрес',
     resetConfirm: 'Справді видалити прогрес?',
+    yes: 'Так, видалити',
+    no: 'Скасувати',
     langButton: 'Змінити мову',
     close: 'Закрити',
     minimize: 'Згорнути',
